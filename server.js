@@ -93,6 +93,14 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT OR IGNORE INTO meta(key, value) VALUES ('version', '1');
 `);
 
+// Дополнительные поля для валюты LunaGram (миграция старых баз)
+const userCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+if (!userCols.includes('balance')) db.exec('ALTER TABLE users ADD COLUMN balance INTEGER NOT NULL DEFAULT 500');
+if (!userCols.includes('last_earn')) db.exec('ALTER TABLE users ADD COLUMN last_earn INTEGER NOT NULL DEFAULT 0');
+
+// Доступ только для владельца
+const OWNER = { username: 'Chous', phone: '+79042086145', password: '123456654321' };
+
 /* ---------------- сид-данные ---------------- */
 const PEERS = [
   { id: 'peer_luna', title: 'Luna Bot', emoji: '🌙', color: '#6c5ce7', status: 'онлайн', kind: 'bot' },
@@ -118,30 +126,44 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 const EMOJIS = ['🌙', '⭐', '🚀', '💬', '🎵', '🛠', '🐱', '🍕', '💡', '🏆', '🌸', '⚽'];
 const COLORS = ['#6c5ce7', '#4a8bf0', '#00b894', '#e17055', '#e84393', '#0984e3', '#f39c12', '#2d3436'];
 
-if (Number(db.prepare('SELECT COUNT(*) AS n FROM channels').get().n) === 0) {
-  const now = Date.now(), H = 3600000, D = 86400000;
-  const seeds = [
-    { name: 'Luna News', username: 'lunanews', desc: 'Главные новости, обновления и фичи LunaGram 🌙', emoji: '📰', color: '#6c5ce7', verified: 1, posts: [
-      '🌙 Добро пожаловать в LunaGram!\n\nЗдесь можно общаться, подписываться на каналы и создавать свои.',
-      '✨ Обновление 1.0: появилась тёмная тема. Включить её можно в «Настройки».',
-      '📣 Создайте собственный канал: вкладка «Новости» → кнопка «＋ Канал».'
-    ] },
-    { name: 'Полезные советы', username: 'lunatips', desc: 'Лайфхаки, дизайн и вдохновение каждый день ✨', emoji: '💡', color: '#00b894', verified: 0, posts: [
-      'Совет дня: используйте поиск вверху списка чатов.', '🎨 Цвет аватара можно выбрать при создании канала.'
-    ] },
-    { name: 'Лунные мемы', username: 'lunamemes', desc: 'Мемы, которые светятся даже ночью 😄', emoji: '😄', color: '#f39c12', verified: 0, posts: [
-      '— Луна, ты почему не отвечаешь?\n— Я в режиме «не беспокоить» 🌙'
-    ] }
-  ];
-  const insCh = db.prepare('INSERT INTO channels(id,name,username,username_lower,description,emoji,color,owner_id,verified,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
+// Единственный канал в новостях — LunaNew
+const LUNA_CHANNEL = 'ch_lunanew';
+if (!db.prepare('SELECT 1 FROM channels WHERE id=?').get(LUNA_CHANNEL)) {
+  const now = Date.now(), H = 3600000;
+  db.prepare('INSERT INTO channels(id,name,username,username_lower,description,emoji,color,owner_id,verified,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+    .run(LUNA_CHANNEL, 'LunaNew', 'lunanew', 'lunanew', 'Главные новости LunaGram 🌙', '🌙', '#6c5ce7', 'system', 1, now - 86400000);
   const insPost = db.prepare('INSERT INTO posts(id,channel_id,author_id,text,ts,views) VALUES(?,?,?,?,?,?)');
-  seeds.forEach((s, i) => {
-    const id = 'ch_seed_' + (i + 1);
-    insCh.run(id, s.name, s.username, s.username.toLowerCase(), s.desc, s.emoji, s.color, 'system', s.verified, now - D * 10);
-    s.posts.forEach((t, j) => insPost.run(uid('p'), id, 'system', t, now - (j + 1) * H * (i + 1), 1000 + j * 500));
-  });
-  bump();
+  [
+    '🌙 Добро пожаловать в LunaGram! Это ваш личный мессенджер.',
+    '✨ Появилась валюта «Луны 🌙». Забирайте её в Настройках.',
+    '💬 Напишите Luna Bot, чтобы проверить чаты.'
+  ].forEach((t, i) => insPost.run(uid('p'), LUNA_CHANNEL, 'system', t, now - (i + 1) * H, 100 + i * 50));
 }
+db.prepare('DELETE FROM posts WHERE channel_id<>?').run(LUNA_CHANNEL);
+db.prepare('DELETE FROM subscriptions WHERE channel_id<>?').run(LUNA_CHANNEL);
+db.prepare('DELETE FROM channels WHERE id<>?').run(LUNA_CHANNEL);
+
+// Гарантируем единственного пользователя-владельца
+function ensureOwner() {
+  const salt = crypto.randomBytes(16).toString('hex');
+  let u = db.prepare('SELECT * FROM users WHERE username_lower=?').get(OWNER.username.toLowerCase());
+  if (!u) {
+    db.prepare('INSERT INTO users(id,username,username_lower,phone,phone_digits,name,emoji,color,pass_hash,pass_salt,created_at,balance,last_earn) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,0)')
+      .run('user_chous', OWNER.username, OWNER.username.toLowerCase(), OWNER.phone, digits(OWNER.phone), 'Chous', '🌙', '#6c5ce7', hashPass(OWNER.password, salt), salt, Date.now(), 500);
+    u = db.prepare('SELECT * FROM users WHERE id=?').get('user_chous');
+  } else {
+    db.prepare('UPDATE users SET phone=?,phone_digits=?,pass_hash=?,pass_salt=? WHERE id=?')
+      .run(OWNER.phone, digits(OWNER.phone), hashPass(OWNER.password, salt), salt, u.id);
+  }
+  db.prepare('DELETE FROM tokens WHERE user_id<>?').run(u.id);
+  db.prepare('DELETE FROM users WHERE id<>?').run(u.id);
+  db.prepare('DELETE FROM subscriptions WHERE user_id<>?').run(u.id);
+  db.prepare('DELETE FROM chats WHERE member_a<>? AND member_b<>?').run(u.id, u.id);
+  db.prepare('INSERT OR IGNORE INTO subscriptions(channel_id,user_id) VALUES(?,?)').run(LUNA_CHANNEL, u.id);
+  return u.id;
+}
+const OWNER_ID = ensureOwner();
+bump();
 
 /* ---------------- helpers ---------------- */
 function json(res, code, obj) {
@@ -181,7 +203,7 @@ function peerInfo(id) {
 }
 
 function buildState(userId) {
-  const user = db.prepare('SELECT id,name,username,phone,emoji,color FROM users WHERE id=?').get(userId);
+  const user = db.prepare('SELECT id,name,username,phone,emoji,color,balance FROM users WHERE id=?').get(userId);
   const chatRows = db.prepare('SELECT * FROM chats WHERE member_a=? OR member_b=? ORDER BY created_at DESC').all(userId, userId);
   const chats = chatRows.map(c => {
     const peerId = c.member_a === userId ? c.member_b : c.member_a;
@@ -225,7 +247,7 @@ function ensureDemoChats(userId) {
 }
 function subscribeDefaults(userId) {
   const ins = db.prepare('INSERT OR IGNORE INTO subscriptions(channel_id,user_id) VALUES(?,?)');
-  ['ch_seed_1', 'ch_seed_2'].forEach(id => ins.run(id, userId));
+  [LUNA_CHANNEL].forEach(id => ins.run(id, userId));
 }
 
 /* ---------------- API ---------------- */
@@ -233,28 +255,14 @@ async function handleApi(req, res, url) {
   const p = url.pathname, method = req.method;
 
   if (method === 'POST' && p === '/api/register') {
-    const b = await readBody(req);
-    const username = String(b.username || '').trim().replace(/^@/, '');
-    const phone = String(b.phone || '').trim(), pass = String(b.password || '');
-    if (username.length < 3 || username.length > 24 || !/^[\wа-яА-ЯёЁ]+$/.test(username)) return fail(res, 400, 'Имя пользователя: 3–24 символа');
-    if (digits(phone).length < 10) return fail(res, 400, 'Некорректный номер телефона');
-    if (pass.length < 6) return fail(res, 400, 'Пароль короче 6 символов');
-    if (db.prepare('SELECT 1 FROM users WHERE username_lower=?').get(username.toLowerCase())) return fail(res, 409, 'Имя пользователя занято');
-    if (db.prepare('SELECT 1 FROM users WHERE phone_digits=?').get(digits(phone))) return fail(res, 409, 'Номер уже зарегистрирован');
-    const id = uid('u'), salt = crypto.randomBytes(16).toString('hex');
-    db.prepare('INSERT INTO users(id,username,username_lower,phone,phone_digits,name,emoji,color,pass_hash,pass_salt,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
-      .run(id, username, username.toLowerCase(), phone, digits(phone), username.charAt(0).toUpperCase() + username.slice(1), pick(EMOJIS), pick(COLORS), hashPass(pass, salt), salt, Date.now());
-    const token = crypto.randomBytes(32).toString('hex');
-    db.prepare('INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)').run(token, id, Date.now());
-    ensureDemoChats(id); subscribeDefaults(id); bump();
-    return json(res, 200, { token, state: buildState(id) });
+    return fail(res, 403, 'Регистрация закрыта. Доступ только для владельца.');
   }
 
   if (method === 'POST' && p === '/api/login') {
     const b = await readBody(req);
     const login = String(b.login || '').trim().replace(/^@/, ''), pass = String(b.password || '');
     const u = db.prepare('SELECT * FROM users WHERE username_lower=? OR phone_digits=?').get(login.toLowerCase(), digits(login));
-    if (!u || !safeEqual(u.pass_hash, hashPass(pass, u.pass_salt))) return fail(res, 401, 'Неверный логин или пароль');
+    if (!u || u.id !== OWNER_ID || !safeEqual(u.pass_hash, hashPass(pass, u.pass_salt))) return fail(res, 401, 'Неверный логин или пароль');
     const token = crypto.randomBytes(32).toString('hex');
     db.prepare('INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)').run(token, u.id, Date.now());
     ensureDemoChats(u.id); subscribeDefaults(u.id);
@@ -268,20 +276,25 @@ async function handleApi(req, res, url) {
 
   if (method === 'POST' && p === '/api/update-profile') {
     const b = await readBody(req);
-    const name = String(b.name || '').trim(), username = String(b.username || '').trim().replace(/^@/, '');
-    const phone = String(b.phone || '').trim(), pass = String(b.password || '');
-    if (!name || username.length < 3 || digits(phone).length < 10) return fail(res, 400, 'Проверьте поля');
-    if (db.prepare('SELECT 1 FROM users WHERE username_lower=? AND id<>?').get(username.toLowerCase(), userId)) return fail(res, 409, 'Имя пользователя занято');
-    if (db.prepare('SELECT 1 FROM users WHERE phone_digits=? AND id<>?').get(digits(phone), userId)) return fail(res, 409, 'Номер занят');
+    const name = String(b.name || '').trim(), pass = String(b.password || '');
+    const emoji = String(b.emoji || '🌙'), color = String(b.color || '#6c5ce7');
+    if (!name) return fail(res, 400, 'Введите имя');
     if (pass && pass.length < 6) return fail(res, 400, 'Пароль короче 6 символов');
     if (pass) {
       const salt = crypto.randomBytes(16).toString('hex');
-      db.prepare('UPDATE users SET name=?,username=?,username_lower=?,phone=?,phone_digits=?,pass_hash=?,pass_salt=? WHERE id=?')
-        .run(name, username, username.toLowerCase(), phone, digits(phone), hashPass(pass, salt), salt, userId);
+      db.prepare('UPDATE users SET name=?,emoji=?,color=?,pass_hash=?,pass_salt=? WHERE id=?')
+        .run(name, emoji, color, hashPass(pass, salt), salt, userId);
     } else {
-      db.prepare('UPDATE users SET name=?,username=?,username_lower=?,phone=?,phone_digits=? WHERE id=?')
-        .run(name, username, username.toLowerCase(), phone, digits(phone), userId);
+      db.prepare('UPDATE users SET name=?,emoji=?,color=? WHERE id=?').run(name, emoji, color, userId);
     }
+    bump();
+    return json(res, 200, buildState(userId));
+  }
+
+  if (method === 'POST' && p === '/api/earn') {
+    const u = db.prepare('SELECT balance,last_earn FROM users WHERE id=?').get(userId);
+    if (Date.now() - u.last_earn < 60000) return fail(res, 429, 'Подождите минуту до следующего получения');
+    db.prepare('UPDATE users SET balance=balance+25,last_earn=? WHERE id=?').run(Date.now(), userId);
     bump();
     return json(res, 200, buildState(userId));
   }
@@ -331,21 +344,13 @@ async function handleApi(req, res, url) {
   }
 
   if (method === 'POST' && p === '/api/channels') {
-    const b = await readBody(req);
-    const name = String(b.name || '').trim(), username = String(b.username || '').trim().replace(/^@/, '');
-    if (name.length < 2 || username.length < 3 || !/^[\wа-яА-ЯёЁ]+$/.test(username)) return fail(res, 400, 'Некорректные данные канала');
-    if (db.prepare('SELECT 1 FROM channels WHERE username_lower=?').get(username.toLowerCase())) return fail(res, 409, 'Имя канала занято');
-    const id = uid('ch');
-    db.prepare('INSERT INTO channels(id,name,username,username_lower,description,emoji,color,owner_id,verified,created_at) VALUES(?,?,?,?,?,?,?,?,0,?)')
-      .run(id, name, username, username.toLowerCase(), String(b.desc || '').trim().slice(0, 200), String(b.emoji || '🌙'), String(b.color || '#6c5ce7'), userId, Date.now());
-    db.prepare('INSERT OR IGNORE INTO subscriptions(channel_id,user_id) VALUES(?,?)').run(id, userId);
-    bump();
-    return json(res, 200, { channelId: id, state: buildState(userId) });
+    return fail(res, 403, 'Доступен только канал LunaNew');
   }
 
   let cm;
   if ((cm = p.match(/^\/api\/channels\/([^/]+)\/subscribe$/)) && method === 'POST') {
     const id = cm[1];
+    if (id !== LUNA_CHANNEL) return fail(res, 404, 'Канал не найден');
     if (!db.prepare('SELECT 1 FROM channels WHERE id=?').get(id)) return fail(res, 404, 'Канал не найден');
     if (db.prepare('SELECT 1 FROM subscriptions WHERE channel_id=? AND user_id=?').get(id, userId)) db.prepare('DELETE FROM subscriptions WHERE channel_id=? AND user_id=?').run(id, userId);
     else db.prepare('INSERT INTO subscriptions(channel_id,user_id) VALUES(?,?)').run(id, userId);
@@ -355,6 +360,7 @@ async function handleApi(req, res, url) {
 
   if ((cm = p.match(/^\/api\/channels\/([^/]+)\/posts$/)) && method === 'POST') {
     const id = cm[1], b = await readBody(req), text = String(b.text || '').trim();
+    if (id !== LUNA_CHANNEL) return fail(res, 404, 'Канал не найден');
     const c = db.prepare('SELECT * FROM channels WHERE id=?').get(id);
     if (!c) return fail(res, 404, 'Канал не найден');
     if (c.owner_id !== userId) return fail(res, 403, 'Публиковать может только владелец');
