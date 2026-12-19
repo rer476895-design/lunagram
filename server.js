@@ -155,10 +155,6 @@ function ensureOwner() {
     db.prepare('UPDATE users SET phone=?,phone_digits=?,pass_hash=?,pass_salt=? WHERE id=?')
       .run(OWNER.phone, digits(OWNER.phone), hashPass(OWNER.password, salt), salt, u.id);
   }
-  db.prepare('DELETE FROM tokens WHERE user_id<>?').run(u.id);
-  db.prepare('DELETE FROM users WHERE id<>?').run(u.id);
-  db.prepare('DELETE FROM subscriptions WHERE user_id<>?').run(u.id);
-  db.prepare('DELETE FROM chats WHERE member_a<>? AND member_b<>?').run(u.id, u.id);
   db.prepare('INSERT OR IGNORE INTO subscriptions(channel_id,user_id) VALUES(?,?)').run(LUNA_CHANNEL, u.id);
   return u.id;
 }
@@ -259,14 +255,28 @@ async function handleApi(req, res, url) {
   const p = url.pathname, method = req.method;
 
   if (method === 'POST' && p === '/api/register') {
-    return fail(res, 403, 'Регистрация закрыта. Доступ только для владельца.');
+    const b = await readBody(req);
+    const username = String(b.username || '').trim().replace(/^@/, '');
+    const phone = String(b.phone || '').trim(), pass = String(b.password || '');
+    if (username.length < 3 || username.length > 24 || !/^[\wа-яА-ЯёЁ]+$/.test(username)) return fail(res, 400, 'Имя пользователя: 3–24 символа');
+    if (digits(phone).length < 10) return fail(res, 400, 'Некорректный номер телефона');
+    if (pass.length < 6) return fail(res, 400, 'Пароль короче 6 символов');
+    if (db.prepare('SELECT 1 FROM users WHERE username_lower=?').get(username.toLowerCase())) return fail(res, 409, 'Имя пользователя занято');
+    if (db.prepare('SELECT 1 FROM users WHERE phone_digits=?').get(digits(phone))) return fail(res, 409, 'Номер уже зарегистрирован');
+    const id = uid('u'), salt = crypto.randomBytes(16).toString('hex');
+    db.prepare('INSERT INTO users(id,username,username_lower,phone,phone_digits,name,emoji,color,pass_hash,pass_salt,created_at,balance,last_earn) VALUES(?,?,?,?,?,?,?,?,?,?,?,500,0)')
+      .run(id, username, username.toLowerCase(), phone, digits(phone), username.charAt(0).toUpperCase() + username.slice(1), pick(EMOJIS), pick(COLORS), hashPass(pass, salt), salt, Date.now());
+    const token = crypto.randomBytes(32).toString('hex');
+    db.prepare('INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)').run(token, id, Date.now());
+    ensureDemoChats(id); subscribeDefaults(id); bump();
+    return json(res, 200, { token, state: buildState(id) });
   }
 
   if (method === 'POST' && p === '/api/login') {
     const b = await readBody(req);
     const login = String(b.login || '').trim().replace(/^@/, ''), pass = String(b.password || '');
     const u = db.prepare('SELECT * FROM users WHERE username_lower=? OR phone_digits=?').get(login.toLowerCase(), digits(login));
-    if (!u || u.id !== OWNER_ID || !safeEqual(u.pass_hash, hashPass(pass, u.pass_salt))) return fail(res, 401, 'Неверный логин или пароль');
+    if (!u || !safeEqual(u.pass_hash, hashPass(pass, u.pass_salt))) return fail(res, 401, 'Неверный логин или пароль');
     const token = crypto.randomBytes(32).toString('hex');
     db.prepare('INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)').run(token, u.id, Date.now());
     ensureDemoChats(u.id); subscribeDefaults(u.id);
