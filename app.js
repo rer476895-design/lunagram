@@ -285,7 +285,7 @@
             <div><div class="post-author">${esc(c.name)} ${c.verified ? '<span class="verified">✔</span>' : ''}</div>
             <div class="post-date">@${esc(c.username)} · ${fullDate(p.ts)}, ${timeStr(p.ts)}</div></div></div>
           <div class="post-text">${esc(p.text)}</div>
-          <div class="post-foot"><span class="post-views">${Number(p.views || 0).toLocaleString('ru-RU')}</span>
+          <div class="post-foot">
           <span data-action="open-channel" data-id="${esc(c.id)}" style="cursor:pointer;color:var(--accent)">Открыть канал →</span></div>
         </div>`).join('') : '<div class="card"><div class="empty-search">Вы ни на кого не подписаны.<br>Зайдите во вкладку «Каналы» 🌙</div></div>';
     } else {
@@ -293,9 +293,8 @@
         ${avatar(c.emoji, c.color, 'md')}
         <div class="channel-info">
           <div class="channel-name">${esc(c.name)} ${c.verified ? '<span class="verified">✔</span>' : ''} ${c.ownerId === me().id ? '<span class="verified">🌟</span>' : ''}</div>
-          <div class="channel-meta">@${esc(c.username)} · ${Number(c.subscribersCount).toLocaleString('ru-RU')} подписчиков · ${c.posts.length} постов</div>
+          <div class="channel-meta">@${esc(c.username)} · ${c.posts.length} постов</div>
         </div>
-        <button class="btn ${c.subscribed ? 'btn-ghost' : 'btn-primary'} btn-sm" data-action="subscribe" data-id="${esc(c.id)}">${c.subscribed ? 'Отписаться' : 'Подписаться'}</button>
       </div>`).join('');
     }
   }
@@ -311,16 +310,15 @@
           <div class="channel-title">${esc(c.name)} ${c.verified ? '<span class="verified">✔</span>' : ''}</div>
           <div class="channel-username">@${esc(c.username)}</div>
           <div class="channel-desc">${esc(c.desc || 'Описание отсутствует')}</div>
-          <div class="channel-stats"><span><b>${Number(c.subscribersCount).toLocaleString('ru-RU')}</b> подписчиков</span><span><b>${c.posts.length}</b> постов</span></div>
+          <div class="channel-stats"><span><b>${c.posts.length}</b> постов</span></div>
           <div class="channel-actions">
-            <button class="btn ${c.subscribed ? 'btn-ghost' : 'btn-primary'} btn-sm" data-action="subscribe" data-id="${esc(c.id)}">${c.subscribed ? '✓ Вы подписаны' : 'Подписаться'}</button>
             ${owner ? '<button class="btn btn-primary btn-sm" data-action="focus-post">✎ Написать пост</button>' : ''}
           </div>
         </div>
         ${c.posts.length ? c.posts.map(p => `<div class="post-item">
             <div class="post-head"><div class="post-author">${esc(c.name)}</div><div class="post-date">${fullDate(p.ts)}, ${timeStr(p.ts)}</div></div>
             <div class="post-text">${esc(p.text)}</div>
-            <div class="post-foot"><span class="post-views">${Number(p.views || 0).toLocaleString('ru-RU')}</span></div>
+            <div class="post-foot"></div>
           </div>`).join('') : '<div class="empty-search">Пока нет постов 🌙</div>'}
         ${owner ? `<div class="composer" style="border-top:1px solid var(--line)">
           <textarea class="composer-input" id="channel-post-input" rows="1" placeholder="Напишите пост в свой канал..."></textarea>
