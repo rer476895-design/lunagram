@@ -97,15 +97,17 @@
 
   /* ---------------- экран входа ---------------- */
   function renderAuth() {
+    document.querySelector('.auth-tab[data-tab="register"]').classList.add('hidden');
+    ui.authTab = 'login';
     document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.authTab));
-    const reg = ui.authTab === 'register';
+    const reg = false;
     document.getElementById('auth-fields').innerHTML = reg ? `
       <div class="field"><label>Имя пользователя</label><input name="username" placeholder="например, luna_user" maxlength="24" required></div>
       <div class="field"><label>Номер телефона</label><input name="phone" inputmode="tel" placeholder="+7 999 123-45-67" required></div>
       <div class="field"><label>Пароль</label><input name="password" type="password" placeholder="минимум 6 символов" required></div>
       <div class="field"><label>Повторите пароль</label><input name="confirm" type="password" placeholder="ещё раз пароль" required></div>
     ` : `
-      <div class="field"><label>Телефон или имя пользователя</label><input name="login" placeholder="+7... или @username" required></div>
+      <div class="field"><label>Логин</label><input name="login" placeholder="Chous" required></div>
       <div class="field"><label>Пароль</label><input name="password" type="password" placeholder="ваш пароль" required></div>
     `;
     document.getElementById('auth-submit').textContent = reg ? 'Создать аккаунт' : 'Войти';
@@ -266,8 +268,7 @@
     const root = document.getElementById('news-content');
     if (ui.channelViewId) { renderChannelView(root, ui.channelViewId); return; }
     root.innerHTML = `<div class="section-head">
-        <div><div class="section-title">Новости</div><div class="section-sub">Каналы, на которые вы подписаны</div></div>
-        <button class="btn btn-primary btn-sm" data-action="create-channel">＋ Канал</button>
+        <div><div class="section-title">Новости</div><div class="section-sub">Только LunaNew 🌙</div></div>
       </div>
       <div class="segmented">
         <button class="${ui.newsTab === 'feed' ? 'active' : ''}" data-action="news-tab" data-tab="feed">Лента</button>
@@ -277,7 +278,7 @@
     const body = document.getElementById('news-body');
     if (ui.newsTab === 'feed') {
       const posts = [];
-      channels().filter(c => c.subscribed).forEach(c => c.posts.forEach(p => posts.push({ c, p })));
+      channels().filter(c => c.id === 'ch_lunanew' && c.subscribed).forEach(c => c.posts.forEach(p => posts.push({ c, p })));
       posts.sort((a, b) => b.p.ts - a.p.ts);
       body.innerHTML = posts.length ? posts.map(({ c, p }) => `<div class="card post-item">
           <div class="post-head">${avatar(c.emoji, c.color, 'sm')}
@@ -288,7 +289,7 @@
           <span data-action="open-channel" data-id="${esc(c.id)}" style="cursor:pointer;color:var(--accent)">Открыть канал →</span></div>
         </div>`).join('') : '<div class="card"><div class="empty-search">Вы ни на кого не подписаны.<br>Зайдите во вкладку «Каналы» 🌙</div></div>';
     } else {
-      body.innerHTML = channels().map(c => `<div class="card channel-row" data-action="open-channel" data-id="${esc(c.id)}">
+      body.innerHTML = channels().filter(c => c.id === 'ch_lunanew').map(c => `<div class="card channel-row" data-action="open-channel" data-id="${esc(c.id)}">
         ${avatar(c.emoji, c.color, 'md')}
         <div class="channel-info">
           <div class="channel-name">${esc(c.name)} ${c.verified ? '<span class="verified">✔</span>' : ''} ${c.ownerId === me().id ? '<span class="verified">🌟</span>' : ''}</div>
@@ -372,21 +373,34 @@
   function renderSettings() {
     const u = me(); if (!u) return;
     document.getElementById('settings-content').innerHTML = `
-      <div class="section-head"><div><div class="section-title">Настройки</div><div class="section-sub">Ваш профиль и приложение</div></div></div>
+      <div class="section-head"><div><div class="section-title">Настройки</div><div class="section-sub">Ваш профиль и LunaGram</div></div></div>
       <div class="card profile-card">${avatar(u.emoji, u.color, 'lg')}
-        <div class="profile-info"><h3>${esc(u.name)}</h3><p>@${esc(u.username)} · ${esc(u.phone)}</p></div></div>
-      <div class="card settings-card"><h4>Личные данные</h4>
+        <div class="profile-info"><h3>${esc(u.name)}</h3><p>@${esc(u.username)} · ${esc(u.phone)}</p><p class="profile-balance">🌙 ${Number(u.balance || 0).toLocaleString('ru-RU')} лун</p></div></div>
+      <div class="card settings-card"><h4>Редактировать профиль</h4>
         <form id="settings-form"><div class="settings-grid">
           <div class="field"><label>Имя</label><input name="name" value="${esc(u.name)}" required></div>
-          <div class="field"><label>Имя пользователя</label><input name="username" value="${esc(u.username)}" required></div>
-          <div class="field"><label>Номер телефона</label><input name="phone" value="${esc(u.phone)}" required></div>
           <div class="field"><label>Новый пароль (если нужен)</label><input name="password" type="password" placeholder="не менять — оставьте пустым"></div>
-        </div><button type="submit" class="btn btn-primary btn-sm">Сохранить изменения</button></form>
+        </div>
+        <div class="field"><label>Иконка профиля</label><div class="emoji-picker" id="profile-emoji-picker">
+          ${EMOJIS.map(e => `<button type="button" data-action="pick-profile-emoji" data-emoji="${e}" class="${e === u.emoji ? 'selected' : ''}">${e}</button>`).join('')}
+        </div></div>
+        <div class="field"><label>Цвет профиля</label><div class="color-picker" id="profile-color-picker">
+          ${COLORS.map(c => `<button type="button" data-action="pick-profile-color" data-color="${c}" class="${c === u.color ? 'selected' : ''}" style="background:${c}"></button>`).join('')}
+        </div></div>
+        <input type="hidden" name="emoji" id="prof-emoji" value="${esc(u.emoji)}">
+        <input type="hidden" name="color" id="prof-color" value="${esc(u.color)}">
+        <button type="submit" class="btn btn-primary btn-sm">Сохранить изменения</button>
+        </form>
+        <p class="auth-hint">Логин и номер телефона закреплены за владельцем</p>
+      </div>
+      <div class="card settings-card"><h4>Валюта LunaGram</h4>
+        <div class="balance-box"><div class="balance-amount">🌙 ${Number(u.balance || 0).toLocaleString('ru-RU')}</div><div class="balance-label">лун на балансе</div></div>
+        <button class="btn btn-primary btn-sm" data-action="earn">＋ Получить 25 🌙</button>
       </div>
       <div class="card settings-card"><h4>Приложение</h4>
         <div class="setting-row"><div><div class="setting-label">🌙 Тёмная тема</div><div class="setting-desc">Комфортное общение ночью</div></div><button class="switch ${theme === 'dark' ? 'on' : ''}" data-action="toggle-theme"></button></div>
         <div class="setting-row"><div><div class="setting-label">🔔 Уведомления</div><div class="setting-desc">Показывать новые сообщения</div></div><button class="switch ${notifications ? 'on' : ''}" data-action="toggle-notifications"></button></div>
-        <div class="setting-row"><div><div class="setting-label">🌐 Сервер</div><div class="setting-desc">Сообщения и каналы синхронизируются между пользователями</div></div><span style="color:var(--accent);font-weight:700">онлайн</span></div>
+        <div class="setting-row"><div><div class="setting-label">🌐 Сервер</div><div class="setting-desc">Личный доступ владельца</div></div><span style="color:var(--accent);font-weight:700">онлайн</span></div>
       </div>
       <div class="logout-wrap"><button class="btn btn-danger" data-action="logout">Выйти из аккаунта</button></div>`;
   }
@@ -394,11 +408,18 @@
     const fd = new FormData(form);
     try {
       apply(await api('/api/update-profile', { method: 'POST', body: {
-        name: String(fd.get('name') || '').trim(), username: String(fd.get('username') || '').trim(),
-        phone: String(fd.get('phone') || '').trim(), password: String(fd.get('password') || '')
+        name: String(fd.get('name') || '').trim(),
+        password: String(fd.get('password') || ''),
+        emoji: String(fd.get('emoji') || '🌙'),
+        color: String(fd.get('color') || '#6c5ce7')
       } }));
-      apply(await api('/api/state')); updateDrawer(); renderSettings(); toast('Изменения сохранены');
+      updateDrawer(); renderSettings(); toast('Изменения сохранены');
     } catch (e) { toast(e.message); }
+  }
+
+  async function earnLuna() {
+    try { apply(await api('/api/earn', { method: 'POST' })); renderSettings(); toast('+25 🌙 зачислено'); }
+    catch (e) { toast(e.message); }
   }
 
   /* ---------------- модалки ---------------- */
@@ -459,6 +480,13 @@
         document.querySelectorAll('#color-picker button').forEach(b => b.classList.toggle('selected', b.dataset.color === el.dataset.color));
         document.getElementById('ch-color').value = el.dataset.color; break;
       case 'close-modal': closeModal(); break;
+      case 'earn': earnLuna(); break;
+      case 'pick-profile-emoji':
+        document.querySelectorAll('#profile-emoji-picker button').forEach(b => b.classList.toggle('selected', b.dataset.emoji === el.dataset.emoji));
+        document.getElementById('prof-emoji').value = el.dataset.emoji; break;
+      case 'pick-profile-color':
+        document.querySelectorAll('#profile-color-picker button').forEach(b => b.classList.toggle('selected', b.dataset.color === el.dataset.color));
+        document.getElementById('prof-color').value = el.dataset.color; break;
       case 'toggle-theme': theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); renderSettings(); break;
       case 'toggle-notifications': notifications = !notifications; localStorage.setItem(NOTIFY_KEY, notifications ? 'on' : 'off'); renderSettings(); toast(notifications ? 'Уведомления включены' : 'Уведомления выключены'); break;
     }
