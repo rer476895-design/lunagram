@@ -163,6 +163,10 @@ function ensureOwner() {
   return u.id;
 }
 const OWNER_ID = ensureOwner();
+// LunaNew принадлежит владельцу: писать посты может только он
+db.prepare('UPDATE channels SET owner_id=? WHERE id=?').run(OWNER_ID, LUNA_CHANNEL);
+// Удаляем демонстрационные посты — в канале остаются только ваши записи
+db.prepare("DELETE FROM posts WHERE channel_id=? AND author_id='system'").run(LUNA_CHANNEL);
 bump();
 
 /* ---------------- helpers ---------------- */
@@ -220,7 +224,7 @@ function buildState(userId) {
   const channels = db.prepare('SELECT * FROM channels').all().map(c => ({
     id: c.id, name: c.name, username: c.username, desc: c.description, emoji: c.emoji, color: c.color,
     verified: !!c.verified, ownerId: c.owner_id,
-    subscribersCount: db.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE channel_id=?').get(c.id).n + (c.owner_id === 'system' ? 12840 : 0),
+    subscribersCount: db.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE channel_id=?').get(c.id).n,
     subscribed: !!db.prepare('SELECT 1 FROM subscriptions WHERE channel_id=? AND user_id=?').get(c.id, userId),
     posts: db.prepare('SELECT id,text,ts,views FROM posts WHERE channel_id=? ORDER BY ts DESC LIMIT 100').all(c.id)
   })).sort((a, b) => b.posts.length - a.posts.length);
