@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6c5ce7" />
+  <title>LunaGram — мессенджер</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ======================= ЭКРАН ВХОДА / РЕГИСТРАЦИИ ======================= -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-decor decor-one"></div>
+    <div class="auth-decor decor-two"></div>
+    <div class="auth-decor decor-three"></div>
+
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-logo">🌙</div>
+        <div>
+          <div class="brand-name">LunaGram</div>
+          <div class="brand-tagline">общайся под луной</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs" id="auth-tabs">
+        <button type="button" class="auth-tab active" data-action="auth-tab" data-tab="login">Вход</button>
+        <button type="button" class="auth-tab" data-action="auth-tab" data-tab="register">Регистрация</button>
+      </div>
+
+      <form id="auth-form" autocomplete="off">
+        <div id="auth-fields"></div>
+        <div id="auth-error" class="auth-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Войти</button>
+      </form>
+
+      <p class="auth-hint">🔒 Данные хранятся только в вашем браузере</p>
+    </div>
+  </section>
+
+  <!-- ======================= ОСНОВНОЕ ПРИЛОЖЕНИЕ ======================= -->
+  <section id="app-screen" class="app-screen hidden">
+
+    <!-- ---------- ЧАТЫ ---------- -->
+    <main id="page-chats" class="page page-chats">
+      <div class="chat-layout">
+        <aside class="chat-list-pane" id="chat-list-pane">
+          <div class="pane-header">
+            <button class="icon-btn menu-btn" data-action="open-menu" title="Меню">☰</button>
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="chat-search" placeholder="Поиск по чатам" autocomplete="off" />
+            </div>
+          </div>
+          <div class="chat-list" id="chat-list"></div>
+          <button class="fab" data-action="new-chat" title="Новый чат">✎</button>
+        </aside>
+
+        <section class="conversation-pane" id="conversation-pane">
+          <div class="empty-conversation" id="empty-conversation">
+            <div class="empty-moon">🌙</div>
+            <h2>Добро пожаловать в LunaGram</h2>
+            <p>Выберите чат слева, чтобы начать общение</p>
+          </div>
+          <div id="conversation" class="hidden"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ---------- НОВОСТИ ---------- -->
+    <main id="page-news" class="page page-news hidden">
+      <div class="content-wrap" id="news-content"></div>
+    </main>
+
+    <!-- ---------- НАСТРОЙКИ ---------- -->
+    <main id="page-settings" class="page page-settings hidden">
+      <div class="content-wrap" id="settings-content"></div>
+    </main>
+
+    <!-- ---------- НИЖНЯЯ ПАНЕЛЬ ---------- -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button type="button" class="nav-item" data-action="nav" data-tab="news">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 1-2Zm2 2v11h9V6H6Zm2 2h5v2H8V8Zm0 3h5v2H8v-2Zm0 3h4v2H8v-2Zm9-6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1V6Z"/></svg>
+        <span>Новости</span>
+      </button>
+      <button type="button" class="nav-item active" data-action="nav" data-tab="chats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 3 6.5 3 11c0 1.6.5 3.1 1.4 4.4L3 21l5.5-1.5A9.6 9.6 0 0 0 12 20c5.1 0 9-3.5 9-8s-3.9-9-9-9Zm0 14c-1.5 0-2.9-.4-4.1-1.1l-.5-.3-3.3.9.9-3.2-.3-.5A7.6 7.6 0 0 1 4 11c0-3.9 3.4-7 8-7s8 3.1 8 7-3.4 6-8 6Z"/></svg>
+        <span>Чаты</span>
+        <span class="nav-badge hidden" id="nav-unread"></span>
+      </button>
+      <button type="button" class="nav-item" data-action="nav" data-tab="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 6a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm8.5-2c0-.5 0-1-.1-1.5l2-1.6-2-3.4-2.4 1a8.4 8.4 0 0 0-2.6-1.5L15 2h-4l-.4 2.9c-1 .2-1.8.7-2.6 1.3l-2.4-1-2 3.4 2 1.6a9 9 0 0 0 0 3l-2 1.6 2 3.4 2.4-1c.8.6 1.6 1 2.6 1.3L11 22h4l.4-2.9c1-.2 1.8-.7 2.6-1.3l2.4 1 2-3.4-2-1.6c.1-.5.1-1 .1-1.5Z"/></svg>
+        <span>Настройки</span>
+      </button>
+    </nav>
+
+    <!-- боковое меню (выезжающее) -->
+    <div class="drawer-overlay hidden" data-action="close-menu"></div>
+    <aside class="drawer hidden" id="drawer">
+      <div class="drawer-head">
+        <div class="drawer-avatar" id="drawer-avatar">🌙</div>
+        <div>
+          <div class="drawer-name" id="drawer-name">—</div>
+          <div class="drawer-phone" id="drawer-phone">—</div>
+        </div>
+      </div>
+      <button class="drawer-item" data-action="nav" data-tab="chats">💬 Чаты</button>
+      <button class="drawer-item" data-action="nav" data-tab="news">📰 Новости и каналы</button>
+      <button class="drawer-item" data-action="nav" data-tab="settings">⚙️ Настройки</button>
+      <button class="drawer-item danger" data-action="logout">🚪 Выйти из аккаунта</button>
+      <div class="drawer-footer">LunaGram v1.0 🌙</div>
+    </aside>
+  </section>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
