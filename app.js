@@ -97,17 +97,15 @@
 
   /* ---------------- экран входа ---------------- */
   function renderAuth() {
-    document.querySelector('.auth-tab[data-tab="register"]').classList.add('hidden');
-    ui.authTab = 'login';
     document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.authTab));
-    const reg = false;
+    const reg = ui.authTab === 'register';
     document.getElementById('auth-fields').innerHTML = reg ? `
       <div class="field"><label>Имя пользователя</label><input name="username" placeholder="например, luna_user" maxlength="24" required></div>
       <div class="field"><label>Номер телефона</label><input name="phone" inputmode="tel" placeholder="+7 999 123-45-67" required></div>
       <div class="field"><label>Пароль</label><input name="password" type="password" placeholder="минимум 6 символов" required></div>
       <div class="field"><label>Повторите пароль</label><input name="confirm" type="password" placeholder="ещё раз пароль" required></div>
     ` : `
-      <div class="field"><label>Логин</label><input name="login" placeholder="Chous" required></div>
+      <div class="field"><label>Логин</label><input name="login" placeholder="+7... или @username" required></div>
       <div class="field"><label>Пароль</label><input name="password" type="password" placeholder="ваш пароль" required></div>
     `;
     document.getElementById('auth-submit').textContent = reg ? 'Создать аккаунт' : 'Войти';
