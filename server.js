@@ -101,17 +101,10 @@ if (!userCols.includes('last_earn')) db.exec('ALTER TABLE users ADD COLUMN last_
 // Доступ только для владельца
 const OWNER = { username: 'Chous', phone: '+79042086145', password: '123456654321' };
 
-/* ---------------- сид-данные ---------------- */
-const PEERS = [
-  { id: 'peer_luna', title: 'Luna Bot', emoji: '🌙', color: '#6c5ce7', status: 'онлайн', kind: 'bot' },
-  { id: 'peer_alisa', title: 'Алиса', emoji: '👩', color: '#e17055', status: 'демо-contact', kind: 'human' },
-  { id: 'peer_design', title: 'Дизайн-студия', emoji: '🎨', color: '#00b894', status: '5 участников', kind: 'group' }
-];
-const REPLIES = {
-  peer_luna: ['Привет! 🌙 Я Luna Bot — помогу вам освоиться.', 'Это общий чат, здесь пишут все пользователи 😊', 'Загляните в «Новости» и создайте свой канал!'],
-  peer_alisa: ['Привет! 👋 Как дела?', 'Ок, поняла 🙂', 'Давай позже, хорошо?'],
-  peer_design: ['🎨 Закинула идею в-workspace', 'Классно выглядит!', 'Обсудим на созвоне?']
-};
+/* ---------------- удаление демо-чатov (Luna Bot, Алиса, Дизайн-студия) ---------------- */
+db.prepare("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
+db.prepare("DELETE FROM chat_reads WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
+db.prepare("DELETE FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%'").run();
 
 function bump() { db.prepare("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key='version'").run(); }
 function version() { return Number(db.prepare("SELECT value FROM meta WHERE key='version'").get().value); }
@@ -136,7 +129,7 @@ if (!db.prepare('SELECT 1 FROM channels WHERE id=?').get(LUNA_CHANNEL)) {
   [
     '🌙 Добро пожаловать в LunaGram! Это ваш личный мессенджер.',
     '✨ Появилась валюта «Луны 🌙». Забирайте её в Настройках.',
-    '💬 Напишите Luna Bot, чтобы проверить чаты.'
+    '💬 Пригласите друзей — и общайтесь в чатах.'
   ].forEach((t, i) => insPost.run(uid('p'), LUNA_CHANNEL, 'system', t, now - (i + 1) * H, 100 + i * 50));
 }
 db.prepare('DELETE FROM posts WHERE channel_id<>?').run(LUNA_CHANNEL);
@@ -195,8 +188,6 @@ function auth(req) {
   return row ? row.user_id : null;
 }
 function peerInfo(id) {
-  const p = PEERS.find(x => x.id === id);
-  if (p) return { id: p.id, title: p.title, emoji: p.emoji, color: p.color, status: p.status };
   const u = db.prepare('SELECT id,name,emoji,color FROM users WHERE id=?').get(id);
   if (u) return { id: u.id, title: u.name, emoji: u.emoji, color: u.color, status: 'в сети' };
   return { id, title: 'Неизвестный', emoji: '👤', color: '#888', status: '' };
@@ -214,7 +205,7 @@ function buildState(userId) {
       .map(m => ({ id: m.id, from: m.sender === userId ? 'me' : 'them', text: m.text, ts: m.ts }));
     const unread = db.prepare('SELECT COUNT(*) AS n FROM messages WHERE chat_id=? AND sender<>? AND ts>?').get(c.id, userId, lastRead).n;
     return { id: c.id, title: p.title, emoji: p.emoji, color: p.color, status: p.status,
-      pinned: peerId === 'peer_luna', unread, messages: msgs, lastTs: msgs.length ? msgs[msgs.length - 1].ts : c.created_at };
+      pinned: false, unread, messages: msgs, lastTs: msgs.length ? msgs[msgs.length - 1].ts : c.created_at };
   }).sort((a, b) => (a.pinned === b.pinned ? b.lastTs - a.lastTs : a.pinned ? -1 : 1));
 
   const channels = db.prepare('SELECT * FROM channels').all().map(c => ({
@@ -229,22 +220,6 @@ function buildState(userId) {
   return { version: version(), user, chats, channels, users };
 }
 
-function ensureDemoChats(userId) {
-  const now = Date.now();
-  PEERS.forEach((p, i) => {
-    const a = [userId, p.id].sort().join('|');
-    const id = 'chat_' + crypto.createHash('sha1').update(a).digest('hex').slice(0, 16);
-    if (!db.prepare('SELECT 1 FROM chats WHERE id=?').get(id)) {
-      db.prepare('INSERT INTO chats(id,type,peer_id,member_a,member_b,created_at) VALUES(?,?,?,?,?,?)')
-        .run(id, 'demo', p.id, [userId, p.id].sort()[0], [userId, p.id].sort()[1], now - i * 3600000);
-      const intro = p.kind === 'bot' ? 'Привет! 🌙 Я Luna Bot. Рад тебя видеть!' : (p.kind === 'group' ? '🎨 Привет команде! Сегодня выбираем новый стиль.' : 'Привет! Давай обсудим?!');
-      db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts) VALUES(?,?,?,?,?)').run(uid('m'), id, p.id, intro, now - (i + 1) * 3600000);
-      db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts) VALUES(?,?,?,?,?)').run(uid('m'), id, p.id, p.kind === 'bot' ? 'Напиши мне, если нужна помощь 😊' : 'Как дела?', now - i * 3600000);
-      db.prepare('INSERT OR REPLACE INTO chat_reads(chat_id,user_id,last_read) VALUES(?,?,?)').run(id, userId, now);
-      bump();
-    }
-  });
-}
 function subscribeDefaults(userId) {
   const ins = db.prepare('INSERT OR IGNORE INTO subscriptions(channel_id,user_id) VALUES(?,?)');
   [LUNA_CHANNEL].forEach(id => ins.run(id, userId));
@@ -268,7 +243,7 @@ async function handleApi(req, res, url) {
       .run(id, username, username.toLowerCase(), phone, digits(phone), username.charAt(0).toUpperCase() + username.slice(1), pick(EMOJIS), pick(COLORS), hashPass(pass, salt), salt, Date.now());
     const token = crypto.randomBytes(32).toString('hex');
     db.prepare('INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)').run(token, id, Date.now());
-    ensureDemoChats(id); subscribeDefaults(id); bump();
+    subscribeDefaults(id); bump();
     return json(res, 200, { token, state: buildState(id) });
   }
 
@@ -279,7 +254,7 @@ async function handleApi(req, res, url) {
     if (!u || !safeEqual(u.pass_hash, hashPass(pass, u.pass_salt))) return fail(res, 401, 'Неверный логин или пароль');
     const token = crypto.randomBytes(32).toString('hex');
     db.prepare('INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)').run(token, u.id, Date.now());
-    ensureDemoChats(u.id); subscribeDefaults(u.id);
+    subscribeDefaults(u.id);
     return json(res, 200, { token, state: buildState(u.id) });
   }
 
@@ -315,13 +290,13 @@ async function handleApi(req, res, url) {
 
   if (method === 'POST' && p === '/api/chats') {
     const b = await readBody(req), peerId = String(b.peerId || '');
-    const valid = PEERS.some(x => x.id === peerId) || !!db.prepare('SELECT 1 FROM users WHERE id=?').get(peerId);
+    const valid = !!db.prepare('SELECT 1 FROM users WHERE id=?').get(peerId);
     if (!valid) return fail(res, 400, 'Собеседник не найден');
     const a = [userId, peerId].sort();
     const id = 'chat_' + crypto.createHash('sha1').update(a.join('|')).digest('hex').slice(0, 16);
     if (!db.prepare('SELECT 1 FROM chats WHERE id=?').get(id)) {
       db.prepare('INSERT INTO chats(id,type,peer_id,member_a,member_b,created_at) VALUES(?,?,?,?,?,?)')
-        .run(id, PEERS.some(x => x.id === peerId) ? 'demo' : 'private', peerId === userId ? '' : peerId, a[0], a[1], Date.now());
+        .run(id, 'private', peerId === userId ? '' : peerId, a[0], a[1], Date.now());
       bump();
     }
     return json(res, 200, { chatId: id, state: buildState(userId) });
@@ -345,15 +320,6 @@ async function handleApi(req, res, url) {
     db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts) VALUES(?,?,?,?,?)').run(uid('m'), chatId, userId, text, ts);
     db.prepare('INSERT OR REPLACE INTO chat_reads(chat_id,user_id,last_read) VALUES(?,?,?)').run(chatId, userId, ts);
     bump();
-    if (chat.type === 'demo') {
-      const peer = chat.peer_id;
-      setTimeout(() => {
-        try {
-          db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts) VALUES(?,?,?,?,?)').run(uid('m'), chatId, peer, pick(REPLIES[peer] || ['Ок! 😊']), Date.now());
-          bump();
-        } catch (e) { /* ignore */ }
-      }, 900 + Math.random() * 700);
-    }
     return json(res, 200, buildState(userId));
   }
 
