@@ -5,7 +5,8 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 
-const TOKEN = process.env.GITHUB_TOKEN || '';
+const RAW_TOKEN = process.env.GITHUB_TOKEN || '';
+const TOKEN = RAW_TOKEN.startsWith('b64:') ? Buffer.from(RAW_TOKEN.slice(4), 'base64').toString('utf8') : RAW_TOKEN;
 const GIST_ID = process.env.LUNAGRAM_DB_GIST || 'e3e833fa1ada09f2b19ecfecd6196237';
 const FILE = 'lunagram.enc';
 const API = 'https://api.github.com/gists';
