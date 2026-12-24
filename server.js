@@ -57,7 +57,9 @@ CREATE TABLE IF NOT EXISTS messages (
   chat_id TEXT NOT NULL,
   sender TEXT NOT NULL,
   text TEXT NOT NULL,
-  ts INTEGER NOT NULL
+  ts INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'text',
+  gift_id TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_messages_chat ON messages(chat_id, ts);
 CREATE TABLE IF NOT EXISTS chat_reads (
@@ -92,6 +94,22 @@ CREATE TABLE IF NOT EXISTS posts (
   views INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_posts_channel ON posts(channel_id, ts);
+CREATE TABLE IF NOT EXISTS gifts (
+  id TEXT PRIMARY KEY,
+  gift_key TEXT NOT NULL,
+  style TEXT NOT NULL DEFAULT 'classic',
+  sender_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  caption TEXT NOT NULL DEFAULT '',
+  price INTEGER NOT NULL,
+  ts INTEGER NOT NULL,
+  nft INTEGER NOT NULL DEFAULT 0,
+  serial INTEGER,
+  displayed INTEGER NOT NULL DEFAULT 0,
+  upgraded_ts INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_gifts_owner ON gifts(owner_id, ts);
+CREATE INDEX IF NOT EXISTS idx_gifts_serial ON gifts(gift_key, serial);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT OR IGNORE INTO meta(key, value) VALUES ('version', '1');
 `);
@@ -100,9 +118,27 @@ INSERT OR IGNORE INTO meta(key, value) VALUES ('version', '1');
 const userCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
 if (!userCols.includes('balance')) db.exec('ALTER TABLE users ADD COLUMN balance INTEGER NOT NULL DEFAULT 500');
 if (!userCols.includes('last_earn')) db.exec('ALTER TABLE users ADD COLUMN last_earn INTEGER NOT NULL DEFAULT 0');
+const msgCols = db.prepare('PRAGMA table_info(messages)').all().map(c => c.name);
+if (!msgCols.includes('kind')) db.exec("ALTER TABLE messages ADD COLUMN kind TEXT NOT NULL DEFAULT 'text'");
+if (!msgCols.includes('gift_id')) db.exec("ALTER TABLE messages ADD COLUMN gift_id TEXT NOT NULL DEFAULT ''");
 
 // Доступ только для владельца
 const OWNER = { username: 'Chous', phone: '+79042086145', password: '123456654321' };
+
+/* ---------------- подарки и коллекционные NFT ---------------- */
+const GIFT_CATALOG = [
+  { key: 'crescent',   name: 'Лунный серп',    rarity: 'обычный',     price: 25,   bg: '#f1ecff', accent: '#6c5ce7' },
+  { key: 'starlight',  name: 'Утренняя звезда',rarity: 'обычный',     price: 50,   bg: '#fff4e6', accent: '#e09f3e' },
+  { key: 'envelope',   name: 'Письмо под луной',rarity: 'редкий',     price: 100,  bg: '#eaf3ff', accent: '#4a8bf0' },
+  { key: 'rocket',     name: 'Лунная ракета',  rarity: 'редкий',      price: 200,  bg: '#e7f8f3', accent: '#00a884' },
+  { key: 'crystal',    name: 'Лунный кристалл',rarity: 'эпический',   price: 400,  bg: '#fdeef7', accent: '#d65193' },
+  { key: 'plush',      name: 'Лунный зайка',   rarity: 'эпический',   price: 700,  bg: '#fff0e9', accent: '#dd7055' },
+  { key: 'crown',      name: 'Корона ночи',    rarity: 'легендарный', price: 1500, bg: '#fff7e0', accent: '#c9971c' },
+  { key: 'armillary',  name: 'Астролябия',     rarity: 'легендарный', price: 3000, bg: '#eef0ff', accent: '#46439b' }
+];
+const GIFT_BY_KEY = Object.fromEntries(GIFT_CATALOG.map(g => [g.key, g]));
+const GIFT_STYLES = ['classic', 'silver', 'gold', 'midnight'];
+const UPGRADE_COST = 25;
 
 /* ---------------- удаление демо-чатov (Luna Bot, Алиса, Дизайн-студия) ---------------- */
 db.prepare("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
@@ -199,6 +235,19 @@ function peerInfo(id) {
   return { id, title: 'Неизвестный', emoji: '👤', color: '#888', status: '' };
 }
 
+function giftInfo(id) {
+  if (!id) return null;
+  const g = db.prepare('SELECT * FROM gifts WHERE id=?').get(id);
+  if (!g) return null;
+  const model = GIFT_BY_KEY[g.gift_key] || { name: g.gift_key, rarity: 'обычный', bg: '#f1ecff', accent: '#6c5ce7' };
+  const sender = db.prepare('SELECT name FROM users WHERE id=?').get(g.sender_id);
+  const owner = db.prepare('SELECT name FROM users WHERE id=?').get(g.owner_id);
+  return { id: g.id, key: g.gift_key, name: model.name, rarity: model.rarity, bg: model.bg, accent: model.accent,
+    style: g.style, caption: g.caption, price: g.price, ts: g.ts, nft: !!g.nft, serial: g.serial,
+    displayed: !!g.displayed, senderId: g.sender_id, senderName: sender ? sender.name : 'LunaGram',
+    ownerId: g.owner_id, ownerName: owner ? owner.name : '' };
+}
+
 function buildState(userId) {
   const user = db.prepare('SELECT id,name,username,phone,emoji,color,balance FROM users WHERE id=?').get(userId);
   const chatRows = db.prepare('SELECT * FROM chats WHERE member_a=? OR member_b=? ORDER BY created_at DESC').all(userId, userId);
@@ -207,10 +256,11 @@ function buildState(userId) {
     const p = peerInfo(peerId);
     const read = db.prepare('SELECT last_read FROM chat_reads WHERE chat_id=? AND user_id=?').get(c.id, userId);
     const lastRead = read ? read.last_read : 0;
-    const msgs = db.prepare('SELECT id,sender,text,ts FROM messages WHERE chat_id=? ORDER BY ts LIMIT 300').all(c.id)
-      .map(m => ({ id: m.id, from: m.sender === userId ? 'me' : 'them', text: m.text, ts: m.ts }));
+    const msgs = db.prepare('SELECT id,sender,text,ts,kind,gift_id FROM messages WHERE chat_id=? ORDER BY ts LIMIT 300').all(c.id)
+      .map(m => ({ id: m.id, from: m.sender === userId ? 'me' : 'them', text: m.text, ts: m.ts,
+        kind: m.kind || 'text', gift: m.gift_id ? giftInfo(m.gift_id) : null }));
     const unread = db.prepare('SELECT COUNT(*) AS n FROM messages WHERE chat_id=? AND sender<>? AND ts>?').get(c.id, userId, lastRead).n;
-    return { id: c.id, title: p.title, emoji: p.emoji, color: p.color, status: p.status,
+    return { id: c.id, peerId, title: p.title, emoji: p.emoji, color: p.color, status: p.status,
       pinned: false, unread, messages: msgs, lastTs: msgs.length ? msgs[msgs.length - 1].ts : c.created_at };
   }).sort((a, b) => (a.pinned === b.pinned ? b.lastTs - a.lastTs : a.pinned ? -1 : 1));
 
@@ -223,7 +273,10 @@ function buildState(userId) {
   })).sort((a, b) => b.posts.length - a.posts.length);
 
   const users = db.prepare('SELECT id,name,username,emoji,color FROM users WHERE id<>? ORDER BY name').all(userId);
-  return { version: version(), user, chats, channels, users };
+  const gifts = db.prepare('SELECT id FROM gifts WHERE owner_id=? ORDER BY ts DESC').all(userId).map(r => giftInfo(r.id));
+  return { version: version(), user, chats, channels, users,
+    catalog: GIFT_CATALOG, styles: GIFT_STYLES, upgradeCost: UPGRADE_COST, gifts,
+    displayedGiftId: (gifts.find(g => g.displayed) || {}).id || null };
 }
 
 function subscribeDefaults(userId) {
@@ -325,6 +378,94 @@ async function handleApi(req, res, url) {
     const ts = Date.now();
     db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts) VALUES(?,?,?,?,?)').run(uid('m'), chatId, userId, text, ts);
     db.prepare('INSERT OR REPLACE INTO chat_reads(chat_id,user_id,last_read) VALUES(?,?,?)').run(chatId, userId, ts);
+    bump();
+    return json(res, 200, buildState(userId));
+  }
+
+  /* ---------------- подарки и NFT ---------------- */
+  if (method === 'POST' && p === '/api/gifts/send') {
+    const b = await readBody(req);
+    const peerId = String(b.peerId || ''), model = GIFT_BY_KEY[String(b.giftKey || '')];
+    const caption = String(b.caption || '').trim();
+    if (!model) return fail(res, 400, 'Подарок не найден');
+    if (caption.length > 200) return fail(res, 400, 'Подпись слишком длинная');
+    const peer = db.prepare('SELECT id,name FROM users WHERE id=?').get(peerId);
+    if (!peer || peer.id === userId) return fail(res, 400, 'Выберите другого пользователя');
+    const meUser = db.prepare('SELECT balance FROM users WHERE id=?').get(userId);
+    if (meUser.balance < model.price) return fail(res, 400, 'Недостаточно лун 🌙 — заберите их в Настройках');
+    const now = Date.now(), gid = uid('g');
+    const a = [userId, peerId].sort();
+    const chatId = 'chat_' + crypto.createHash('sha1').update(a.join('|')).digest('hex').slice(0, 16);
+    db.exec('BEGIN');
+    try {
+      db.prepare('UPDATE users SET balance=balance-? WHERE id=?').run(model.price, userId);
+      db.prepare('INSERT INTO gifts(id,gift_key,style,sender_id,owner_id,caption,price,ts,nft,displayed) VALUES(?,?,?,?,?,?,?,?,0,0)')
+        .run(gid, model.key, 'classic', userId, peerId, caption, model.price, now);
+      if (!db.prepare('SELECT 1 FROM chats WHERE id=?').get(chatId)) {
+        db.prepare('INSERT INTO chats(id,type,peer_id,member_a,member_b,created_at) VALUES(?,?,?,?,?,?)')
+          .run(chatId, 'private', peerId, a[0], a[1], now);
+      }
+      db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts,kind,gift_id) VALUES(?,?,?,?,?,?,?)')
+        .run(uid('m'), chatId, userId, caption, now, 'gift', gid);
+      db.prepare('INSERT OR REPLACE INTO chat_reads(chat_id,user_id,last_read) VALUES(?,?,?)').run(chatId, userId, now);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    bump();
+    return json(res, 200, { giftId: gid, state: buildState(userId) });
+  }
+
+  let gm;
+  if ((gm = p.match(/^\/api\/gifts\/([^/]+)\/upgrade$/)) && method === 'POST') {
+    const gift = db.prepare('SELECT * FROM gifts WHERE id=?').get(gm[1]);
+    if (!gift || gift.owner_id !== userId) return fail(res, 404, 'Подарок не найден');
+    if (gift.nft) return fail(res, 400, 'Это уже коллекционный NFT');
+    const b = await readBody(req);
+    const style = GIFT_STYLES.includes(b.style) ? b.style : 'classic';
+    const meUser = db.prepare('SELECT balance FROM users WHERE id=?').get(userId);
+    if (meUser.balance < UPGRADE_COST) return fail(res, 400, 'Недостаточно лун 🌙 для выпуска NFT');
+    const serial = (db.prepare('SELECT MAX(serial) AS n FROM gifts WHERE gift_key=? AND nft=1').get(gift.gift_key).n || 0) + 1;
+    const now = Date.now();
+    db.exec('BEGIN');
+    try {
+      db.prepare('UPDATE users SET balance=balance-? WHERE id=?').run(UPGRADE_COST, userId);
+      db.prepare('UPDATE gifts SET nft=1,serial=?,style=?,upgraded_ts=? WHERE id=?').run(serial, style, now, gift.id);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    bump();
+    return json(res, 200, { giftId: gift.id, serial, state: buildState(userId) });
+  }
+
+  if ((gm = p.match(/^\/api\/gifts\/([^/]+)\/display$/)) && method === 'POST') {
+    const gift = db.prepare('SELECT * FROM gifts WHERE id=?').get(gm[1]);
+    if (!gift || gift.owner_id !== userId) return fail(res, 404, 'Подарок не найден');
+    db.prepare('UPDATE gifts SET displayed=0 WHERE owner_id=?').run(userId);
+    if (!gift.displayed) db.prepare('UPDATE gifts SET displayed=1 WHERE id=?').run(gift.id);
+    bump();
+    return json(res, 200, buildState(userId));
+  }
+
+  if ((gm = p.match(/^\/api\/gifts\/([^/]+)\/transfer$/)) && method === 'POST') {
+    const gift = db.prepare('SELECT * FROM gifts WHERE id=?').get(gm[1]);
+    if (!gift || gift.owner_id !== userId) return fail(res, 404, 'Подарок не найден');
+    if (!gift.nft) return fail(res, 400, 'Передавать можно только коллекционные NFT');
+    const b = await readBody(req), peerId = String(b.peerId || '');
+    const peer = db.prepare('SELECT id,name FROM users WHERE id=?').get(peerId);
+    if (!peer || peer.id === userId) return fail(res, 400, 'Выберите другого пользователя');
+    const model = GIFT_BY_KEY[gift.gift_key] || { name: gift.gift_key };
+    const now = Date.now(), a = [userId, peerId].sort();
+    const chatId = 'chat_' + crypto.createHash('sha1').update(a.join('|')).digest('hex').slice(0, 16);
+    db.exec('BEGIN');
+    try {
+      db.prepare('UPDATE gifts SET owner_id=?,displayed=0 WHERE id=?').run(peerId, gift.id);
+      if (!db.prepare('SELECT 1 FROM chats WHERE id=?').get(chatId)) {
+        db.prepare('INSERT INTO chats(id,type,peer_id,member_a,member_b,created_at) VALUES(?,?,?,?,?,?)')
+          .run(chatId, 'private', peerId, a[0], a[1], now);
+      }
+      db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts) VALUES(?,?,?,?,?)')
+        .run(uid('m'), chatId, userId, '🎁 Вы передали NFT «' + model.name + '» #' + gift.serial + ' пользователю ' + peer.name, now);
+      db.prepare('INSERT OR REPLACE INTO chat_reads(chat_id,user_id,last_read) VALUES(?,?,?)').run(chatId, userId, now);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
     bump();
     return json(res, 200, buildState(userId));
   }
