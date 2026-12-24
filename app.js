@@ -313,7 +313,7 @@
             <div class="post-text">${esc(p.text)}</div>
             <div class="post-foot"></div>
           </div>`).join('') : '<div class="empty-search">Пока нет постов 🌙</div>'}
-        ${owner ? `<div class="composer" style="border-top:1px solid var(--line)">
+        ${owner ? `<div class="composer">
           <textarea class="composer-input" id="channel-post-input" rows="1" placeholder="Напишите пост в свой канал..."></textarea>
           <button class="send-btn" data-action="post-to-channel" title="Опубликовать"><svg viewBox="0 0 24 24"><path d="M3 20.5 22 12 3 3.5 3 10l13 2L3 14v6.5Z"/></svg></button>
         </div>` : ''}
