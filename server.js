@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const sync = require('./sync-db');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
@@ -18,7 +19,9 @@ const DATA_DIR = path.join(ROOT, 'data');
 const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'lunagram.db');
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
-db.exec('PRAGMA journal_mode = WAL');
+// DELETE вместо WAL: основной файл всегда содержит все записи и готов к синхронизации
+db.exec('PRAGMA journal_mode = DELETE');
+sync.attach(db);
 
 /* ---------------- схема ---------------- */
 db.exec(`
@@ -106,7 +109,10 @@ db.prepare("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE ty
 db.prepare("DELETE FROM chat_reads WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
 db.prepare("DELETE FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%'").run();
 
-function bump() { db.prepare("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key='version'").run(); }
+function bump() {
+  db.prepare("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key='version'").run();
+  sync.schedule(DB_PATH);
+}
 function version() { return Number(db.prepare("SELECT value FROM meta WHERE key='version'").get().value); }
 function uid(p) { return p + '_' + Date.now().toString(36) + crypto.randomBytes(4).toString('hex'); }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 64).toString('hex'); }
@@ -383,8 +389,10 @@ const server = http.createServer(async (req, res) => {
   } else serveStatic(req, res, url);
 });
 
+sync.schedule(DB_PATH);
 server.listen(PORT, () => {
   console.log('\n  🌙 LunaGram запущен: http://localhost:' + PORT);
   console.log('  База данных: ' + DB_PATH);
+  console.log('  Синхронизация с GitHub: ' + (sync.enabled() ? 'включена' : 'выключена'));
   console.log('  Остановка: Ctrl+C\n');
 });
