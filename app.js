@@ -62,7 +62,137 @@
   function me() { return data && data.user; }
   function chats() { return data ? data.chats : []; }
   function channels() { return data ? data.channels : []; }
+  function catalog() { return data ? (data.catalog || []) : []; }
+  function gifts() { return data ? (data.gifts || []) : []; }
+  function giftModel(key) { return catalog().find(g => g.key === key) || { name: key, rarity: 'обычный', bg: '#f1ecff', accent: '#6c5ce7', price: 0 }; }
   function applyTheme() { document.body.classList.toggle('dark', theme === 'dark'); }
+
+  /* ---------------- подарки: ручные анимированные векторные иллюстрации ---------------- */
+  function giftArt(key, accent) {
+    const c = esc(accent || giftModel(key).accent);
+    const soft = 'stroke="' + c + '" stroke-opacity=".22" fill="none"';
+    const spark = (x, y, r, delay) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" class="art-spark" style="animation-delay:${delay}s"/>`;
+    const shapes = {
+      crescent: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-float"><circle cx="55" cy="62" r="31" fill="${c}"/>
+        <circle cx="70" cy="52" r="27" class="art-cut"/></g>
+        <g class="art-twinkle">${spark(88, 32, 3, 0)}${spark(28, 38, 1.8, .4)}${spark(90, 88, 2, .8)}</g>`,
+      starlight: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-spin"><path d="M60 18 69 48 100 60 69 72 60 102 51 72 20 60 51 48 Z" fill="${c}"/>
+        <path d="M60 36 64 55 84 60 64 65 60 84 56 65 36 60 56 55 Z" class="art-cut"/>
+        <circle cx="60" cy="60" r="5" fill="${c}"/></g>
+        <g class="art-twinkle">${spark(92, 28, 2, .2)}${spark(28, 90, 2, .7)}</g>`,
+      envelope: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-float"><rect x="24" y="39" width="72" height="48" rx="8" fill="${c}"/>
+        <path d="M27 43 60 69 93 43" fill="none" class="art-line" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="60" cy="64" r="9" class="art-cut"/>
+        <path d="M63 59 a6 6 0 1 0 0 10 a5 5 0 1 1 0 -10 Z" fill="${c}" class="art-pulse"/></g>
+        <g class="art-twinkle">${spark(92, 30, 2.2, .3)}${spark(27, 96, 1.6, .9)}</g>`,
+      rocket: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-lift"><path d="M60 18 C71 32 75 50 73 76 L47 76 C45 50 49 32 60 18 Z" fill="${c}"/>
+        <path d="M47 62 34 78 47 76 Z M73 62 86 78 73 76 Z" fill="${c}" opacity=".72"/>
+        <circle cx="60" cy="49" r="8" class="art-cut"/>
+        <path d="M54 84 L60 100 L66 84 Z" fill="${c}" opacity=".45" class="art-flame"/></g>
+        <g class="art-twinkle">${spark(28, 32, 2, .1)}${spark(94, 40, 1.6, .6)}</g>`,
+      crystal: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-float"><path d="M60 20 92 48 60 100 28 48 Z" fill="${c}"/>
+        <path d="M60 20 48 48 60 100 72 48 Z" class="art-cut" opacity=".38"/>
+        <path d="M28 48 H92 M48 48 60 20 72 48" class="art-line" stroke-width="2" fill="none" opacity=".85"/>
+        <path d="M43 34 L52 25" stroke="${c}" stroke-width="2" stroke-linecap="round" class="art-glint"/></g>
+        <g class="art-twinkle">${spark(92, 28, 2, .4)}${spark(26, 84, 1.8, 1)}</g>`,
+      plush: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-float"><g class="art-ear-l"><rect x="39" y="22" width="15" height="38" rx="7.5" transform="rotate(-11 46 41)" fill="${c}"/>
+        <rect x="43" y="29" width="7" height="23" rx="3.5" transform="rotate(-11 46 41)" class="art-cut"/></g>
+        <g class="art-ear-r"><rect x="66" y="22" width="15" height="38" rx="7.5" transform="rotate(11 73 41)" fill="${c}"/>
+        <rect x="70" y="29" width="7" height="23" rx="3.5" transform="rotate(11 73 41)" class="art-cut"/></g>
+        <circle cx="60" cy="72" r="25" fill="${c}"/>
+        <circle cx="51" cy="69" r="2.8" class="art-cut"/><circle cx="69" cy="69" r="2.8" class="art-cut"/>
+        <path d="M57 78 h6 l-3 4 Z" class="art-cut"/></g>
+        <g class="art-twinkle">${spark(92, 34, 2, .5)}${spark(27, 92, 1.7, 1.1)}</g>`,
+      crown: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-float"><path d="M26 78 L26 42 L44 60 L60 30 L76 60 L94 42 L94 78 Z" fill="${c}"/>
+        <rect x="26" y="80" width="68" height="10" rx="4" fill="${c}"/>
+        <path d="M34 74 H86" class="art-line" stroke-width="2" stroke-linecap="round"/></g>
+        <g class="art-twinkle">${spark(26, 36, 3.5, 0)}${spark(60, 24, 4, .35)}${spark(94, 36, 3.5, .7)}</g>`,
+      armillary: `<circle cx="60" cy="60" r="42" ${soft} stroke-width="1.5"/>
+        <g class="art-orbit"><circle cx="60" cy="60" r="35" fill="none" stroke="${c}" stroke-width="3"/>
+        <ellipse cx="60" cy="60" rx="15" ry="35" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/>
+        <ellipse cx="60" cy="60" rx="35" ry="13" transform="rotate(-22 60 60)" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/>
+        <circle cx="60" cy="25" r="3" fill="${c}"/></g>
+        <circle cx="60" cy="60" r="10" fill="${c}" class="art-pulse"/>
+        <g class="art-twinkle">${spark(90, 30, 2, .3)}${spark(30, 92, 2, .9)}</g>`
+    };
+    return `<svg viewBox="0 0 120 120" class="gift-svg" aria-hidden="true">${shapes[key] || shapes.crescent}</svg>`;
+  }
+
+  const STYLE_NAMES = { classic: 'Классика', silver: 'Серебро', gold: 'Золото', midnight: 'Полночь' };
+  const RARITY_NAMES = { 'обычный': 'Обычный', 'редкий': 'Редкий', 'эпический': 'Эпический', 'легендарный': 'Легендарный' };
+  function giftTileHtml(g, extra, revealId) {
+    const m = giftModel(g.key || g.giftKey);
+    const act = revealId ? ' data-action="reveal-gift" data-gift="' + esc(revealId) + '"' : '';
+    return `<div class="gift-art gift-art-${esc(g.style || 'classic')}"${act} style="--g-bg:${esc(m.bg)};--g-accent:${esc(m.accent)}">
+      ${giftArt(g.key || g.giftKey, m.accent)}
+      ${g.nft ? '<span class="nft-tag">NFT #' + Number(g.serial || 1) + '</span>' : ''}
+      ${extra || ''}
+    </div>`;
+  }
+
+  /* ---------------- анимация открытия подарка ---------------- */
+  let revealTimer = null;
+  function findGiftById(id) {
+    const mine = gifts().find(g => g.id === id);
+    if (mine) return mine;
+    for (const c of chats()) for (const m of c.messages) if (m.gift && m.gift.id === id) return m.gift;
+    return null;
+  }
+  function closeReveal() {
+    if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+    const ov = document.getElementById('reveal-overlay');
+    if (ov) ov.remove();
+  }
+  function openGiftReveal(gift) {
+    if (!gift) return;
+    closeReveal();
+    const m = giftModel(gift.key);
+    const ov = document.createElement('div');
+    ov.id = 'reveal-overlay';
+    ov.className = 'reveal-overlay';
+    const rays = Array.from({ length: 12 }, (_, i) => {
+      const a = i * 30 * Math.PI / 180;
+      const x1 = 70 + Math.cos(a) * 44, y1 = 70 + Math.sin(a) * 44;
+      const x2 = 70 + Math.cos(a) * 66, y2 = 70 + Math.sin(a) * 66;
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${esc(m.accent)}" stroke-width="3" stroke-linecap="round"/>`;
+    }).join('');
+    ov.innerHTML = `<div class="reveal-stage" style="--g-bg:${esc(m.bg)}">
+      <div class="reveal-box" aria-hidden="true">
+        <svg viewBox="0 0 140 140" class="reveal-box-svg">
+          <rect x="26" y="60" width="88" height="62" rx="10" fill="${esc(m.accent)}"/>
+          <rect x="63" y="60" width="14" height="62" fill="${esc(m.bg)}"/>
+          <g class="reveal-lid">
+            <rect x="20" y="44" width="100" height="22" rx="7" fill="${esc(m.accent)}" opacity=".86"/>
+            <rect x="63" y="44" width="14" height="22" fill="${esc(m.bg)}"/>
+            <path d="M70 44 C52 44 48 25 60 25 C66 25 70 33 70 44 Z" fill="${esc(m.bg)}"/>
+            <path d="M70 44 C88 44 92 25 80 25 C74 25 70 33 70 44 Z" fill="${esc(m.bg)}"/>
+          </g>
+        </svg>
+      </div>
+      <svg viewBox="0 0 140 140" class="reveal-burst" aria-hidden="true">${rays}</svg>
+      <div class="reveal-result">
+        ${giftTileHtml(gift)}
+        <div class="reveal-name">${esc(gift.name)}</div>
+        <div class="reveal-sub">${esc(RARITY_NAMES[gift.rarity] || gift.rarity)}${gift.nft ? ' · NFT #' + Number(gift.serial || 1) + ' · ' + esc(STYLE_NAMES[gift.style] || 'Классика') : ''}</div>
+        ${gift.caption ? '<div class="reveal-caption">' + esc(gift.caption) + '</div>' : ''}
+        ${gift.senderName && gift.ownerId !== (me() && me().id) ? '<div class="reveal-from">от ' + esc(gift.senderName) + '</div>' : ''}
+        <button class="btn btn-primary reveal-btn" data-action="close-reveal">${gift.nft ? 'Коллекционный NFT ✨' : 'Забрать подарок 🎁'}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => {
+      if (e.target.closest('[data-action="close-reveal"]')) { closeReveal(); return; }
+      if (!ov.classList.contains('stage-open')) { if (revealTimer) clearTimeout(revealTimer); ov.classList.add('stage-open'); }
+    });
+    revealTimer = setTimeout(() => { revealTimer = null; ov.classList.add('stage-open'); }, 680);
+  }
 
   function toast(msg) {
     const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
@@ -181,7 +311,9 @@
     if (!list.length) { box.innerHTML = '<div class="empty-search">' + (q ? 'Ничего не найдено 🌙' : 'Нажмите ✎, чтобы начать чат') + '</div>'; return; }
     box.innerHTML = list.map(c => {
       const last = c.messages[c.messages.length - 1];
-      const preview = last ? (last.from === 'me' ? 'Вы: ' : '') + last.text : 'Нет сообщений';
+      const preview = !last ? 'Нет сообщений'
+        : last.kind === 'gift' && last.gift ? (last.from === 'me' ? 'Вы: ' : '') + '🎁 Подарок «' + last.gift.name + '»'
+        : (last.from === 'me' ? 'Вы: ' : '') + last.text;
       return `<div class="chat-item ${c.id === ui.openChatId ? 'active' : ''}" data-action="open-chat" data-id="${esc(c.id)}">
         ${avatar(c.emoji, c.color, 'sm')}
         <div class="chat-item-body">
@@ -207,7 +339,18 @@
     c.messages.forEach(m => {
       const dk = dayKey(m.ts);
       if (dk !== prevDay) { html += '<div class="date-sep"><span>' + fullDate(m.ts) + '</span></div>'; prevDay = dk; }
-      html += `<div class="msg-row ${m.from === 'me' ? 'out' : ''}"><div class="bubble">${esc(m.text)}<div class="msg-meta">${timeStr(m.ts)}${m.from === 'me' ? '<span class="msg-check">✓✓</span>' : ''}</div></div></div>`;
+      if (m.kind === 'gift' && m.gift) {
+        const g = m.gift;
+        html += `<div class="msg-row ${m.from === 'me' ? 'out' : ''}"><div class="bubble gift-bubble">
+          <div class="gift-msg-head">🎁 ${m.from === 'me' ? 'Вы отправили подарок' : esc(g.senderName) + ' отправил(а) подарок'}</div>
+          ${giftTileHtml(g, '<span class="gift-msg-rarity">' + esc(RARITY_NAMES[g.rarity] || g.rarity) + '</span>', g.id)}
+          <div class="gift-msg-name">${esc(g.name)}${g.nft ? ' <span class="nft-inline">NFT #' + Number(g.serial) + '</span>' : ''}</div>
+          ${g.caption ? '<div class="gift-msg-caption">' + esc(g.caption) + '</div>' : ''}
+          <div class="msg-meta">${timeStr(m.ts)}${m.from === 'me' ? '<span class="msg-check">✓✓</span>' : ''}</div>
+        </div></div>`;
+      } else {
+        html += `<div class="msg-row ${m.from === 'me' ? 'out' : ''}"><div class="bubble">${esc(m.text)}<div class="msg-meta">${timeStr(m.ts)}${m.from === 'me' ? '<span class="msg-check">✓✓</span>' : ''}</div></div></div>`;
+      }
     });
     return html;
   }
@@ -232,6 +375,7 @@
         <button class="icon-btn back-btn" data-action="back-chat" title="Назад">←</button>
         ${avatar(c.emoji, c.color, 'sm')}
         <div class="conv-header-text"><div class="conv-title">${esc(c.title)}</div><div class="conv-status">${esc(c.status || '')}</div></div>
+        <button class="icon-btn" data-action="send-gift" data-id="${esc(c.peerId || '')}" title="Отправить подарок">🎁</button>
         <button class="icon-btn" data-action="toast-info" title="Поиск">🔍</button>
         <button class="icon-btn" data-action="toast-info" title="Ещё">⋮</button>
       </div>
@@ -366,7 +510,17 @@
     document.getElementById('settings-content').innerHTML = `
       <div class="section-head"><div><div class="section-title">Настройки</div><div class="section-sub">Ваш профиль и LunaGram</div></div></div>
       <div class="card profile-card">${avatar(u.emoji, u.color, 'lg')}
-        <div class="profile-info"><h3>${esc(u.name)}</h3><p>@${esc(u.username)} · ${esc(u.phone)}</p><p class="profile-balance">🌙 ${Number(u.balance || 0).toLocaleString('ru-RU')} лун</p></div></div>
+        <div class="profile-info"><h3>${esc(u.name)}${(() => { const dg = data.displayedGiftId ? gifts().find(g => g.id === data.displayedGiftId) : null; return dg ? ' <span class="profile-gift-badge" title="' + esc(dg.name) + '">' + giftArt(dg.key, giftModel(dg.key).accent) + '</span>' : ''; })()}</h3><p>@${esc(u.username)} · ${esc(u.phone)}</p><p class="profile-balance">🌙 ${Number(u.balance || 0).toLocaleString('ru-RU')} лун</p></div></div>
+      <div class="card gifts-entry">
+        <div class="gifts-entry-left">
+          <div class="gifts-entry-title">🎁 Подарки и NFT</div>
+          <div class="gifts-entry-sub">${gifts().length ? 'В коллекции: ' + gifts().length + ' · NFT: ' + gifts().filter(g => g.nft).length : 'Отправляйте подарки и собирайте коллекцию'}</div>
+        </div>
+        <div class="gifts-entry-actions">
+          <button class="btn btn-primary btn-sm" data-action="open-gift-send">Отправить</button>
+          <button class="btn btn-ghost btn-sm" data-action="open-gifts">Коллекция</button>
+        </div>
+      </div>
       <div class="card settings-card"><h4>Редактировать профиль</h4>
         <form id="settings-form"><div class="settings-grid">
           <div class="field"><label>Имя</label><input name="name" value="${esc(u.name)}" required></div>
@@ -430,6 +584,118 @@
     } catch (e) { toast(e.message); }
   }
 
+  /* ---------------- подарки и NFT (модалки) ---------------- */
+  function catalogGridHtml(selectedKey) {
+    return catalog().map(g => `<button type="button" class="gift-pick ${g.key === selectedKey ? 'selected' : ''}" data-action="pick-gift" data-key="${esc(g.key)}">
+      ${giftTileHtml(g)}
+      <div class="gift-pick-name">${esc(g.name)}</div>
+      <div class="gift-pick-meta"><span class="rarity rarity-${esc(g.rarity)}">${esc(RARITY_NAMES[g.rarity] || g.rarity)}</span><span class="gift-price">🌙 ${g.price}</span></div>
+    </button>`).join('');
+  }
+  function openGiftSendModal(peerId, giftKey) {
+    const users = data.users || [];
+    ui.giftSend = { peerId: peerId || (ui.giftSend && ui.giftSend.peerId) || (users[0] && users[0].id) || '',
+      giftKey: giftKey || (ui.giftSend && ui.giftSend.giftKey) || (catalog()[0] && catalog()[0].key) || '',
+      caption: (ui.giftSend && ui.giftSend.caption) || '' };
+    const chosen = catalog().find(g => g.key === ui.giftSend.giftKey) || catalog()[0];
+    openModal(`<h3>Отправить подарок</h3><p class="modal-sub">Выберите получателя и подарок</p>
+      ${users.length ? `<div class="gift-recipients">${users.map(u => `<button type="button" class="recipient-chip ${u.id === ui.giftSend.peerId ? 'selected' : ''}" data-action="pick-recipient" data-id="${esc(u.id)}">${avatar(u.emoji, u.color, 'xs')}<span>${esc(u.name)}</span></button>`).join('')}</div>`
+        : '<div class="empty-search">Других пользователей пока нет — пригласите друзей зарегистрироваться</div>'}
+      <div class="gift-catalog">${catalogGridHtml(ui.giftSend.giftKey)}</div>
+      <div class="gift-send-foot">
+        <div class="gift-send-sum"><b>${esc(chosen.name)}</b><span>🌙 ${chosen.price} · баланс ${Number(me().balance || 0).toLocaleString('ru-RU')}</span></div>
+        <input id="gift-caption" class="gift-caption" maxlength="200" placeholder="Подпись к подарку (необязательно)" value="${esc(ui.giftSend.caption)}">
+        <button class="btn btn-primary btn-block" data-action="send-gift-confirm" ${!ui.giftSend.peerId ? 'disabled' : ''}>Подарить за 🌙 ${chosen.price}</button>
+      </div>`);
+  }
+  async function sendGiftConfirm() {
+    const caption = document.getElementById('gift-caption');
+    ui.giftSend.caption = caption ? caption.value.trim() : '';
+    const peerId = ui.giftSend.peerId;
+    try {
+      const res = await api('/api/gifts/send', { method: 'POST', body: {
+        peerId, giftKey: ui.giftSend.giftKey, caption: ui.giftSend.caption
+      } });
+      apply(res); ui.giftSend.caption = ''; closeModal();
+      if (ui.tab !== 'chats') switchTab('chats'); else renderTab();
+      const chat = chats().find(c => c.peerId === peerId);
+      if (chat) {
+        openChat(chat.id);
+        const last = chat.messages[chat.messages.length - 1];
+        if (last && last.gift) openGiftReveal(last.gift);
+      }
+      toast('Подарок отправлен 🎁');
+    } catch (e) { toast(e.message); }
+  }
+
+  function giftCollectionHtml() {
+    const list = gifts();
+    if (!list.length) return '<div class="empty-search">Подарков пока нет.<br>Отправьте подарок другу или получите его в чате 🎁</div>';
+    return `<div class="gift-collection">${list.map(g => `<div class="collect-card ${g.displayed ? 'on-profile' : ''}">
+      ${giftTileHtml(g, '', g.id)}
+      <div class="collect-name">${esc(g.name)}</div>
+      <div class="collect-meta">${g.nft ? 'NFT #' + Number(g.serial) + ' · ' + esc(STYLE_NAMES[g.style] || g.style) : esc(RARITY_NAMES[g.rarity] || g.rarity)}</div>
+      <div class="collect-from">от ${esc(g.senderName)} · ${shortTime(g.ts)}</div>
+      <div class="collect-actions">
+        ${g.nft ? `<button class="btn btn-ghost btn-xs" data-action="transfer-gift" data-id="${esc(g.id)}">Передать</button>`
+                : `<button class="btn btn-primary btn-xs" data-action="upgrade-gift" data-id="${esc(g.id)}">NFT · 🌙 ${data.upgradeCost}</button>`}
+        <button class="btn btn-ghost btn-xs" data-action="display-gift" data-id="${esc(g.id)}">${g.displayed ? 'Скрыть' : 'На профиль'}</button>
+      </div>
+    </div>`).join('')}</div>`;
+  }
+  function openGiftsModal(tab) {
+    ui.giftsTab = tab || ui.giftsTab || 'collection';
+    const dg = gifts().find(g => g.id === data.displayedGiftId);
+    openModal(`<h3>Подарки и NFT</h3>
+      <div class="segmented gift-seg">
+        <button class="${ui.giftsTab === 'collection' ? 'active' : ''}" data-action="gifts-tab" data-tab="collection">Моя коллекция</button>
+        <button class="${ui.giftsTab === 'catalog' ? 'active' : ''}" data-action="gifts-tab" data-tab="catalog">Каталог</button>
+      </div>
+      ${ui.giftsTab === 'collection'
+        ? (dg ? `<div class="displayed-banner">${giftTileHtml(dg)}<div><div class="displayed-label">Показан на профиле</div><div class="displayed-name">${esc(dg.name)}${dg.nft ? ' · NFT #' + Number(dg.serial) : ''}</div></div></div>` : '') + giftCollectionHtml()
+        : `<div class="gift-catalog">${catalogGridHtml('')}</div>`}
+      <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Закрыть</button></div>`);
+  }
+  function openUpgradeModal(giftId) {
+    const g = gifts().find(x => x.id === giftId); if (!g) return;
+    const style = ui.upgradeStyle || 'classic';
+    openModal(`<h3>Выпустить NFT</h3><p class="modal-sub">«${esc(g.name)}» · отделка и уникальный номер</p>
+      <div class="style-picker">${(data.styles || []).map(s => `<button type="button" class="style-pick ${s === style ? 'selected' : ''}" data-action="pick-style" data-style="${esc(s)}" data-id="${esc(giftId)}">
+        ${giftTileHtml({ ...g, style: s })}<span>${esc(STYLE_NAMES[s] || s)}</span></button>`).join('')}</div>
+      <p class="modal-sub">Стоимость выпуска: 🌙 ${data.upgradeCost}. После выпуска NFT можно передать другому пользователю.</p>
+      <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Отмена</button>
+        <button class="btn btn-primary" data-action="confirm-upgrade" data-id="${esc(giftId)}" data-style="${esc(style)}">Выпустить NFT</button></div>`);
+  }
+  async function confirmUpgrade(giftId, style) {
+    try {
+      apply(await api('/api/gifts/' + encodeURIComponent(giftId) + '/upgrade', { method: 'POST', body: { style } }));
+      ui.upgradeStyle = null; closeModal(); onDataChanged(); renderTab();
+      openGiftReveal(gifts().find(g => g.id === giftId));
+      toast('Коллекционный NFT выпущен ✨');
+    } catch (e) { toast(e.message); }
+  }
+  async function displayGift(giftId) {
+    try {
+      apply(await api('/api/gifts/' + encodeURIComponent(giftId) + '/display', { method: 'POST' }));
+      onDataChanged(); renderTab(); openGiftsModal('collection'); toast('Профиль обновлён');
+    } catch (e) { toast(e.message); }
+  }
+  function openTransferModal(giftId) {
+    const g = gifts().find(x => x.id === giftId); if (!g) return;
+    const users = data.users || [];
+    openModal(`<h3>Передать NFT</h3><p class="modal-sub">«${esc(g.name)}» #${Number(g.serial)} — выберите нового владельца</p>
+      ${users.length ? users.map(u => `<div class="card channel-row" data-action="confirm-transfer" data-id="${esc(giftId)}" data-peer="${esc(u.id)}">
+        ${avatar(u.emoji, u.color, 'md')}<div class="channel-info"><div class="channel-name">${esc(u.name)}</div><div class="channel-meta">@${esc(u.username)} · передать</div></div></div>`).join('')
+        : '<div class="empty-search">Других пользователей пока нет</div>'}
+      <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Отмена</button></div>`);
+  }
+  async function confirmTransfer(giftId, peerId) {
+    try {
+      apply(await api('/api/gifts/' + encodeURIComponent(giftId) + '/transfer', { method: 'POST', body: { peerId } }));
+      closeModal(); onDataChanged(); renderTab(); toast('NFT передан 🎁');
+    } catch (e) { toast(e.message); }
+  }
+
   /* ---------------- обработчики ---------------- */
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-action]');
@@ -477,6 +743,21 @@
         document.getElementById('prof-color').value = el.dataset.color; break;
       case 'toggle-theme': theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem(THEME_KEY, theme); applyTheme(); renderSettings(); break;
       case 'toggle-notifications': notifications = !notifications; localStorage.setItem(NOTIFY_KEY, notifications ? 'on' : 'off'); renderSettings(); toast(notifications ? 'Уведомления включены' : 'Уведомления выключены'); break;
+      case 'send-gift': openGiftSendModal(id); break;
+      case 'open-gift-send': openGiftSendModal(); break;
+      case 'open-gifts': openGiftsModal('collection'); break;
+      case 'gifts-tab': ui.giftsTab = el.dataset.tab; openGiftsModal(ui.giftsTab); break;
+      case 'pick-recipient': openGiftSendModal(id, ui.giftSend.giftKey); break;
+      case 'pick-gift': openGiftSendModal(ui.giftsTab === 'catalog' ? '' : ui.giftSend.peerId, el.dataset.key); break;
+      case 'send-gift-confirm': sendGiftConfirm(); break;
+      case 'upgrade-gift': openUpgradeModal(id); break;
+      case 'pick-style': ui.upgradeStyle = el.dataset.style; openUpgradeModal(id); break;
+      case 'confirm-upgrade': confirmUpgrade(id, el.dataset.style); break;
+      case 'display-gift': displayGift(id); break;
+      case 'transfer-gift': openTransferModal(id); break;
+      case 'confirm-transfer': confirmTransfer(id, el.dataset.peer); break;
+      case 'reveal-gift': openGiftReveal(findGiftById(el.dataset.gift)); break;
+      case 'close-reveal': closeReveal(); break;
     }
   });
   document.addEventListener('submit', e => {
