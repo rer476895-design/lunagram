@@ -12,5 +12,4 @@ services:
         value: "22"
       - key: DB_PATH
         value: /opt/render/project/src/data/lunagram.db
-      - key: GITHUB_TOKEN
-        sync: false
+      # GITHUB_TOKEN задаётся вручную в Environment сервиса Render (не хранится в репозитории)
