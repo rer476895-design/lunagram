@@ -9,11 +9,6 @@
   const NOTIFY_KEY = 'lunagram_notify';
   const EMOJIS = ['🌙', '📰', '📚', '😄', '🎨', '🚀', '💬', '⭐', '🎵', '🛠', '🐱', '🍕', '💡', '🏆', '🌸', '⚽'];
   const COLORS = ['#6c5ce7', '#4a8bf0', '#00b894', '#e17055', '#e84393', '#0984e3', '#f39c12', '#2d3436'];
-  const DEMO_PEERS = [
-    { id: 'peer_luna', title: 'Luna Bot', emoji: '🌙', color: '#6c5ce7', status: 'онлайн' },
-    { id: 'peer_alisa', title: 'Алиса', emoji: '👩', color: '#e17055', status: 'демо-контакт' },
-    { id: 'peer_design', title: 'Дизайн-студия', emoji: '🎨', color: '#00b894', status: '5 участников' }
-  ];
 
   let token = localStorage.getItem(TOKEN_KEY);
   let theme = localStorage.getItem(THEME_KEY) || 'light';
@@ -424,11 +419,8 @@
   function openNewChatModal() {
     const others = (data.users || []).map(u => `<div class="card channel-row" data-action="start-chat" data-id="${esc(u.id)}">${avatar(u.emoji, u.color, 'md')}
       <div class="channel-info"><div class="channel-name">${esc(u.name)}</div><div class="channel-meta">@${esc(u.username)} · нажмите, чтобы написать</div></div></div>`).join('');
-    const demos = DEMO_PEERS.map(p => `<div class="card channel-row" data-action="start-chat" data-id="${esc(p.id)}">${avatar(p.emoji, p.color, 'md')}
-      <div class="channel-info"><div class="channel-name">${esc(p.title)}</div><div class="channel-meta">${esc(p.status)}</div></div></div>`).join('');
     openModal(`<h3>Новый чат</h3><p class="modal-sub">Выберите собеседника</p>
       ${others || '<div class="empty-search">Других пользователей пока нет — пригласите друзей зарегистрироваться</div>'}
-      <p class="modal-sub" style="margin-top:18px">Демо-собеседники</p>${demos}
       <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Закрыть</button></div>`);
   }
   async function startChat(peerId) {
