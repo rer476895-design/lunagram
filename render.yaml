@@ -6,9 +6,11 @@ services:
     region: frankfurt
     branch: main
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: node start.js
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: DB_PATH
         value: /opt/render/project/src/data/lunagram.db
+      - key: GITHUB_TOKEN
+        sync: false
