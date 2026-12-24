@@ -426,3 +426,200 @@ body.dark .msg-row.out .msg-check { color: #b9a9ff; }
   .composer { padding: 8px 10px; }
   .section-title { font-size: 19px; }
 }
+
+/* ============ ПОДАРКИ И NFT ============ */
+.avatar.xs { width: 26px; height: 26px; font-size: 13px; }
+.btn-xs { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+
+.gifts-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gifts-entry-title { font-size: 15px; font-weight: 800; }
+.gifts-entry-sub { color: var(--text-2); font-size: 12px; margin-top: 3px; }
+.gifts-entry-actions { display: flex; gap: 8px; }
+.profile-gift-badge { display: inline-grid; place-items: center; width: 28px; height: 28px; vertical-align: middle; border-radius: 8px; background: #f1ecff; overflow: hidden; }
+.profile-gift-badge .gift-svg { width: 100%; height: 100%; }
+
+/* Плоская аккуратная векторная графика — без градиентов и «ИИ-глянца» */
+.gift-art {
+  position: relative; width: 100%; aspect-ratio: 1 / 1;
+  display: grid; place-items: center;
+  background: var(--g-bg, #f1ecff);
+  border-radius: 16px;
+  border: 1px solid rgba(45,45,70,.08);
+  overflow: hidden;
+}
+.gift-art-classic { box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.gift-art-silver { border: 2px solid #c6cfdb; box-shadow: inset 0 0 0 3px #eef2f7; }
+.gift-art-gold { border: 2px solid #d4a43c; box-shadow: inset 0 0 0 3px #faefd4; }
+.gift-art-midnight { border: 2px solid #46439b; box-shadow: inset 0 0 0 3px #d9d8f3; }
+.gift-svg { width: 82%; height: 82%; display: block; }
+.gift-svg .art-cut { fill: var(--g-bg, #f1ecff); }
+.gift-svg .art-line { stroke: var(--g-bg, #f1ecff); }
+.nft-tag {
+  position: absolute; top: 7px; right: 7px;
+  background: rgba(255,255,255,.92); color: #35324f;
+  font-size: 9px; font-weight: 800; letter-spacing: .2px;
+  padding: 3px 6px; border-radius: 6px;
+}
+.nft-inline { font-size: 11px; color: var(--accent); font-weight: 700; }
+
+.gift-seg { margin-bottom: 16px; }
+.gift-recipients { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.recipient-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 4px; border-radius: 22px;
+  background: var(--surface-2); font-size: 12px; font-weight: 600;
+  border: 2px solid transparent;
+}
+.recipient-chip.selected { border-color: var(--accent); }
+.gift-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 9px; }
+.gift-pick {
+  padding: 6px; border-radius: 15px; text-align: left;
+  background: var(--surface-2); border: 2px solid transparent;
+}
+.gift-pick.selected { border-color: var(--accent); }
+.gift-pick-name { font-size: 11px; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gift-pick-meta { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-top: 3px; }
+.gift-price { font-size: 10px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.rarity { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 5px; white-space: nowrap; }
+.rarity-обычный { background: #edf0f4; color: #5b6472; }
+.rarity-редкий { background: #e4efff; color: #2d6fd0; }
+.rarity-эпический { background: #f5e7fb; color: #9b48b8; }
+.rarity-легендарный { background: #fff2d6; color: #a9750e; }
+
+.gift-send-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.gift-send-sum { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.gift-send-sum span { color: var(--text-2); font-size: 12px; }
+.gift-caption {
+  width: 100%; padding: 10px 13px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--text); font-size: 13px; outline: 0;
+}
+.gift-caption:focus { border-color: var(--accent); }
+
+.displayed-banner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px; margin-bottom: 14px;
+  background: var(--surface-2); border-radius: 16px;
+}
+.displayed-banner .gift-art { width: 62px; flex: none; }
+.displayed-label { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; }
+.displayed-name { font-size: 14px; font-weight: 700; margin-top: 3px; }
+.gift-collection { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.collect-card { background: var(--surface-2); border-radius: 16px; padding: 9px; border: 2px solid transparent; }
+.collect-card.on-profile { border-color: var(--accent); }
+.collect-name { font-size: 13px; font-weight: 700; margin-top: 7px; }
+.collect-meta { font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+.collect-from { font-size: 10px; color: var(--text-2); margin-top: 2px; }
+.collect-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.style-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.style-pick { padding: 5px; border-radius: 14px; background: var(--surface-2); border: 2px solid transparent; text-align: center; }
+.style-pick.selected { border-color: var(--accent); }
+.style-pick span { display: block; font-size: 10px; font-weight: 700; margin-top: 5px; }
+
+.gift-bubble { max-width: 270px; }
+.gift-msg-head { font-size: 11px; color: var(--text-2); margin-bottom: 8px; }
+.gift-bubble .gift-art { width: 165px; margin: 0 auto; }
+.gift-msg-rarity {
+  position: absolute; left: 7px; bottom: 7px;
+  background: rgba(255,255,255,.9); color: #35324f;
+  font-size: 9px; font-weight: 700; padding: 3px 6px; border-radius: 6px;
+}
+.gift-msg-name { font-size: 14px; font-weight: 800; text-align: center; margin-top: 8px; }
+.gift-msg-caption { font-size: 12px; color: var(--text-2); text-align: center; margin-top: 4px; }
+
+/* ----- анимация иллюстраций: мягкая, ручная, без глянца ----- */
+.gift-svg g { transform-box: view-box; transform-origin: 60px 60px; }
+.art-float { animation: gFloat 3.4s ease-in-out infinite; }
+.art-lift { animation: gLift 2.8s ease-in-out infinite; }
+.art-spin { animation: gSpin 16s linear infinite; }
+.art-orbit { animation: gSpin 22s linear infinite; }
+.art-pulse { transform-box: fill-box; transform-origin: center; animation: gPulse 2.6s ease-in-out infinite; }
+.art-flame { transform-box: fill-box; transform-origin: top center; animation: gFlame .7s ease-in-out infinite alternate; }
+.art-glint { animation: gGlint 3s ease-in-out infinite; }
+.art-ear-l { animation: gEarL 3.4s ease-in-out infinite; }
+.art-ear-r { animation: gEarR 3.4s ease-in-out infinite; }
+.art-spark { transform-box: fill-box; transform-origin: center; animation: gSpark 2.2s ease-in-out infinite; }
+
+@keyframes gFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes gLift { 0%,100% { transform: translateY(3px); } 50% { transform: translateY(-5px); } }
+@keyframes gSpin { to { transform: rotate(360deg); } }
+@keyframes gPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes gFlame { from { transform: scaleY(.8); opacity: .45; } to { transform: scaleY(1.2); opacity: 1; } }
+@keyframes gGlint { 0%,100% { opacity: .25; transform: translate(0,0); } 50% { opacity: 1; transform: translate(3px,-3px); } }
+@keyframes gEarL { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(5deg); } }
+@keyframes gEarR { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-5deg); } }
+@keyframes gSpark { 0%,100% { opacity: .25; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
+
+.gift-art[data-action="reveal-gift"] { cursor: pointer; transition: transform .18s ease; }
+.gift-art[data-action="reveal-gift"]:hover { transform: translateY(-2px); }
+.gift-art-gold::after, .gift-art-silver::after {
+  content: ''; position: absolute; inset: -20% auto -20% 0; width: 32%;
+  background: rgba(255,255,255,.36); transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none; animation: gSheen 4.5s ease-in-out infinite;
+}
+.gift-art-gold::after { animation-delay: .6s; }
+@keyframes gSheen { 0%,55% { transform: translateX(-160%) skewX(-18deg); } 80%,100% { transform: translateX(420%) skewX(-18deg); } }
+
+/* ----- открытие подарка ----- */
+.reveal-overlay {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(15,12,35,.76);
+  display: grid; place-items: center; padding: 18px;
+  animation: revFade .25s ease both;
+}
+.reveal-stage {
+  position: relative; width: min(340px, 100%); min-height: 430px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+}
+.reveal-box, .reveal-burst {
+  position: absolute; top: 52px; left: 50%; width: 190px; height: 190px; margin-left: -95px;
+  pointer-events: none;
+}
+.reveal-box { animation: revShake .66s ease-in-out both; }
+.reveal-lid { transform-box: fill-box; transform-origin: center; }
+.reveal-burst { opacity: 0; }
+.reveal-overlay.stage-open .reveal-box { animation: revBoxOut .4s ease-out forwards; }
+.reveal-overlay.stage-open .reveal-lid { animation: revLidPop .55s cubic-bezier(.2,.9,.3,1) forwards; }
+.reveal-overlay.stage-open .reveal-burst { animation: revBurst .72s ease-out both; }
+.reveal-result {
+  position: relative; z-index: 2; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  opacity: 0; transform: translateY(26px) scale(.55); pointer-events: none;
+}
+.reveal-overlay.stage-open .reveal-result {
+  animation: revItemIn .6s cubic-bezier(.16,1.2,.3,1) .16s forwards;
+  pointer-events: auto;
+}
+.reveal-result .gift-art { width: 190px; border-radius: 24px; }
+.reveal-name { font-size: 21px; font-weight: 800; color: #fff; margin-top: 18px; }
+.reveal-sub { font-size: 13px; font-weight: 700; color: #d6cff5; margin-top: 4px; }
+.reveal-caption {
+  font-size: 13px; color: #f2eefe; margin-top: 10px;
+  background: rgba(255,255,255,.13); padding: 8px 14px; border-radius: 10px;
+}
+.reveal-from { font-size: 12px; color: #bbb3dc; margin-top: 8px; }
+.reveal-btn { margin-top: 20px; min-width: 210px; }
+
+@keyframes revFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes revShake {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-5deg) scale(1.03); }
+  40% { transform: rotate(5deg) scale(1.03); }
+  60% { transform: rotate(-4deg) scale(1.06); }
+  80% { transform: rotate(4deg) scale(1.08); }
+}
+@keyframes revLidPop { to { transform: translateY(-95px) rotate(-18deg); opacity: 0; } }
+@keyframes revBoxOut { 0%,35% { transform: scale(1); opacity: 1; } to { transform: scale(.65); opacity: 0; } }
+@keyframes revBurst {
+  0% { opacity: 0; transform: scale(.3) rotate(-10deg); }
+  25% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.55) rotate(12deg); }
+}
+@keyframes revItemIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-svg *, .gift-art::after, .reveal-box, .reveal-lid, .reveal-burst { animation: none !important; }
+  .reveal-box, .reveal-burst { display: none; }
+  .reveal-result { opacity: 1; transform: none; }
+}
