@@ -74,52 +74,79 @@
     const spark = (x, y, r, delay) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" class="art-spark" style="animation-delay:${delay}s"/>`;
     const shapes = {
       crescent: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-float"><circle cx="55" cy="62" r="31" fill="${c}"/>
-        <circle cx="70" cy="52" r="27" class="art-cut"/></g>
-        <g class="art-twinkle">${spark(88, 32, 3, 0)}${spark(28, 38, 1.8, .4)}${spark(90, 88, 2, .8)}</g>`,
+        <g class="art-orbit" style="animation-duration:6.5s">
+          <path d="M60 12 l2.2 5.3 5.3 2.2 -5.3 2.2 -2.2 5.3 -2.2 -5.3 -5.3 -2.2 5.3 -2.2 Z" fill="${c}" class="art-spark"/>
+        </g>
+        <g class="art-rock">
+          <circle cx="55" cy="62" r="31" fill="${c}"/>
+          <circle cx="70" cy="52" r="27" class="art-cut"/>
+        </g>
+        <g class="art-twinkle">${spark(88, 36, 3, 0)}${spark(26, 40, 1.8, .5)}${spark(92, 88, 2.2, .9)}</g>`,
       starlight: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-spin"><path d="M60 18 69 48 100 60 69 72 60 102 51 72 20 60 51 48 Z" fill="${c}"/>
-        <path d="M60 36 64 55 84 60 64 65 60 84 56 65 36 60 56 55 Z" class="art-cut"/>
-        <circle cx="60" cy="60" r="5" fill="${c}"/></g>
-        <g class="art-twinkle">${spark(92, 28, 2, .2)}${spark(28, 90, 2, .7)}</g>`,
+        <circle cx="60" cy="60" r="38" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="6 11" class="art-dash" opacity=".55"/>
+        <g class="art-spin" style="animation-duration:9s">
+          <path d="M60 18 69 48 100 60 69 72 60 102 51 72 20 60 51 48 Z" fill="${c}"/>
+          <path d="M60 36 64 55 84 60 64 65 60 84 56 65 36 60 56 55 Z" class="art-cut"/>
+          <circle cx="60" cy="60" r="5" fill="${c}"/>
+        </g>
+        <g class="art-twinkle">${spark(94, 28, 2.5, .2)}${spark(26, 90, 2, .7)}</g>`,
       envelope: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-float"><rect x="24" y="39" width="72" height="48" rx="8" fill="${c}"/>
-        <path d="M27 43 60 69 93 43" fill="none" class="art-line" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="60" cy="64" r="9" class="art-cut"/>
-        <path d="M63 59 a6 6 0 1 0 0 10 a5 5 0 1 1 0 -10 Z" fill="${c}" class="art-pulse"/></g>
+        <g class="art-float">
+          <rect x="34" y="18" width="52" height="42" rx="5" fill="${c}" opacity=".32" class="art-letter"/>
+          <rect x="24" y="39" width="72" height="48" rx="8" fill="${c}"/>
+          <path d="M27 43 60 69 93 43" fill="none" class="art-line" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="64" r="9" class="art-cut"/>
+          <path d="M63 59 a6 6 0 1 0 0 10 a5 5 0 1 1 0 -10 Z" fill="${c}" class="art-pulse"/>
+        </g>
         <g class="art-twinkle">${spark(92, 30, 2.2, .3)}${spark(27, 96, 1.6, .9)}</g>`,
       rocket: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-lift"><path d="M60 18 C71 32 75 50 73 76 L47 76 C45 50 49 32 60 18 Z" fill="${c}"/>
-        <path d="M47 62 34 78 47 76 Z M73 62 86 78 73 76 Z" fill="${c}" opacity=".72"/>
-        <circle cx="60" cy="49" r="8" class="art-cut"/>
-        <path d="M54 84 L60 100 L66 84 Z" fill="${c}" opacity=".45" class="art-flame"/></g>
-        <g class="art-twinkle">${spark(28, 32, 2, .1)}${spark(94, 40, 1.6, .6)}</g>`,
+        <g class="art-speed">
+          <path d="M30 82 H42" stroke="${c}" stroke-width="3" stroke-linecap="round" class="art-line-s"/>
+          <path d="M20 95 H34" stroke="${c}" stroke-width="3" stroke-linecap="round" class="art-line-s s2"/>
+          <path d="M84 90 H94" stroke="${c}" stroke-width="3" stroke-linecap="round" class="art-line-s s3"/>
+        </g>
+        <g class="art-lift">
+          <path d="M60 16 C72 30 76 48 74 74 L46 74 C44 48 48 30 60 16 Z" fill="${c}"/>
+          <path d="M46 60 32 76 46 74 Z M74 60 88 76 74 74 Z" fill="${c}" opacity=".72"/>
+          <circle cx="60" cy="47" r="8" class="art-cut"/>
+          <path d="M53 80 L60 101 L67 80 Z" fill="${c}" opacity=".55" class="art-flame"/>
+        </g>
+        <g class="art-twinkle">${spark(30, 30, 2, .1)}${spark(92, 38, 1.6, .6)}</g>`,
       crystal: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-float"><path d="M60 20 92 48 60 100 28 48 Z" fill="${c}"/>
-        <path d="M60 20 48 48 60 100 72 48 Z" class="art-cut" opacity=".38"/>
-        <path d="M28 48 H92 M48 48 60 20 72 48" class="art-line" stroke-width="2" fill="none" opacity=".85"/>
-        <path d="M43 34 L52 25" stroke="${c}" stroke-width="2" stroke-linecap="round" class="art-glint"/></g>
-        <g class="art-twinkle">${spark(92, 28, 2, .4)}${spark(26, 84, 1.8, 1)}</g>`,
+        <g class="art-float">
+          <g class="art-sway">
+            <path d="M60 20 92 48 60 100 28 48 Z" fill="${c}"/>
+            <path d="M60 20 48 48 60 100 72 48 Z" class="art-cut" opacity=".38"/>
+            <path d="M28 48 H92 M48 48 60 20 72 48" class="art-line" stroke-width="2" fill="none" opacity=".85"/>
+            <path d="M42 43 52 31" stroke="#fff" stroke-width="3.2" stroke-linecap="round" class="art-shine"/>
+          </g>
+        </g>
+        <g class="art-twinkle">${spark(92, 28, 2.2, .4)}${spark(26, 84, 1.8, 1)}</g>`,
       plush: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-float"><g class="art-ear-l"><rect x="39" y="22" width="15" height="38" rx="7.5" transform="rotate(-11 46 41)" fill="${c}"/>
-        <rect x="43" y="29" width="7" height="23" rx="3.5" transform="rotate(-11 46 41)" class="art-cut"/></g>
-        <g class="art-ear-r"><rect x="66" y="22" width="15" height="38" rx="7.5" transform="rotate(11 73 41)" fill="${c}"/>
-        <rect x="70" y="29" width="7" height="23" rx="3.5" transform="rotate(11 73 41)" class="art-cut"/></g>
-        <circle cx="60" cy="72" r="25" fill="${c}"/>
-        <circle cx="51" cy="69" r="2.8" class="art-cut"/><circle cx="69" cy="69" r="2.8" class="art-cut"/>
-        <path d="M57 78 h6 l-3 4 Z" class="art-cut"/></g>
+        <g class="art-hop">
+          <g class="art-ear-l"><rect x="39" y="20" width="15" height="38" rx="7.5" transform="rotate(-12 46 39)" fill="${c}"/>
+          <rect x="43" y="27" width="7" height="23" rx="3.5" transform="rotate(-12 46 39)" class="art-cut"/></g>
+          <g class="art-ear-r"><rect x="66" y="20" width="15" height="38" rx="7.5" transform="rotate(12 73 39)" fill="${c}"/>
+          <rect x="70" y="27" width="7" height="23" rx="3.5" transform="rotate(12 73 39)" class="art-cut"/></g>
+          <circle cx="60" cy="72" r="25" fill="${c}"/>
+          <circle cx="51" cy="69" r="2.8" class="art-cut art-blink"/><circle cx="69" cy="69" r="2.8" class="art-cut art-blink"/>
+          <path d="M57 78 h6 l-3 4 Z" class="art-cut"/>
+        </g>
         <g class="art-twinkle">${spark(92, 34, 2, .5)}${spark(27, 92, 1.7, 1.1)}</g>`,
       crown: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
-        <g class="art-float"><path d="M26 78 L26 42 L44 60 L60 30 L76 60 L94 42 L94 78 Z" fill="${c}"/>
-        <rect x="26" y="80" width="68" height="10" rx="4" fill="${c}"/>
-        <path d="M34 74 H86" class="art-line" stroke-width="2" stroke-linecap="round"/></g>
-        <g class="art-twinkle">${spark(26, 36, 3.5, 0)}${spark(60, 24, 4, .35)}${spark(94, 36, 3.5, .7)}</g>`,
+        <g class="art-float">
+          <g class="art-tilt">
+            <path d="M26 78 L26 42 L44 60 L60 30 L76 60 L94 42 L94 78 Z" fill="${c}"/>
+            <rect x="26" y="80" width="68" height="10" rx="4" fill="${c}"/>
+            <path d="M34 74 H86" class="art-line" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g class="art-twinkle">${spark(26, 36, 4, 0)}${spark(60, 24, 4.6, .35)}${spark(94, 36, 4, .7)}</g>`,
       armillary: `<circle cx="60" cy="60" r="42" ${soft} stroke-width="1.5"/>
-        <g class="art-orbit"><circle cx="60" cy="60" r="35" fill="none" stroke="${c}" stroke-width="3"/>
-        <ellipse cx="60" cy="60" rx="15" ry="35" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/>
-        <ellipse cx="60" cy="60" rx="35" ry="13" transform="rotate(-22 60 60)" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/>
-        <circle cx="60" cy="25" r="3" fill="${c}"/></g>
-        <circle cx="60" cy="60" r="10" fill="${c}" class="art-pulse"/>
+        <g class="art-ring-a"><circle cx="60" cy="60" r="35" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="50 14"/></g>
+        <g class="art-ring-b"><ellipse cx="60" cy="60" rx="15" ry="35" fill="none" stroke="${c}" stroke-width="2.2" opacity=".8"/></g>
+        <g class="art-ring-c"><ellipse cx="60" cy="60" rx="35" ry="13" fill="none" stroke="${c}" stroke-width="2.2" opacity=".8"/></g>
+        <circle cx="60" cy="60" r="9" fill="${c}" class="art-pulse"/>
         <g class="art-twinkle">${spark(90, 30, 2, .3)}${spark(30, 92, 2, .9)}</g>`
     };
     return `<svg viewBox="0 0 120 120" class="gift-svg" aria-hidden="true">${shapes[key] || shapes.crescent}</svg>`;
@@ -154,16 +181,26 @@
     if (!gift) return;
     closeReveal();
     const m = giftModel(gift.key);
+    const own = !!(gift.ownerId && me() && gift.ownerId === me().id);
     const ov = document.createElement('div');
     ov.id = 'reveal-overlay';
     ov.className = 'reveal-overlay';
-    const rays = Array.from({ length: 12 }, (_, i) => {
-      const a = i * 30 * Math.PI / 180;
-      const x1 = 70 + Math.cos(a) * 44, y1 = 70 + Math.sin(a) * 44;
-      const x2 = 70 + Math.cos(a) * 66, y2 = 70 + Math.sin(a) * 66;
-      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${esc(m.accent)}" stroke-width="3" stroke-linecap="round"/>`;
+    const rays = Array.from({ length: 16 }, (_, i) => {
+      const a = i * 22.5 * Math.PI / 180, r1 = 50, r2 = i % 2 ? 80 : 94;
+      return `<line x1="${(70 + Math.cos(a) * r1).toFixed(1)}" y1="${(70 + Math.sin(a) * r1).toFixed(1)}" x2="${(70 + Math.cos(a) * r2).toFixed(1)}" y2="${(70 + Math.sin(a) * r2).toFixed(1)}" stroke="${esc(m.accent)}" stroke-width="${i % 2 ? 3 : 4.5}" stroke-linecap="round"/>`;
     }).join('');
-    ov.innerHTML = `<div class="reveal-stage" style="--g-bg:${esc(m.bg)}">
+    const palette = [m.accent, '#f7c948', '#ff7eb6', '#4ad0c3', '#ff9f43', '#8f7bff'];
+    const shards = Array.from({ length: 32 }, (_, i) => {
+      const ang = (i * 137.5 + (i % 5) * 9) * Math.PI / 180;
+      const dist = 120 + (i % 7) * 16;
+      const dx = Math.round(Math.cos(ang) * dist), dy = Math.round(Math.sin(ang) * dist + 95);
+      const rot = (i % 2 ? 1 : -1) * (200 + (i % 6) * 70);
+      const shape = ['', ' round', ' bar', ' tri'][i % 4];
+      return `<i class="confetti${shape}" style="--pc:${palette[i % palette.length]};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;--delay:${((i % 5) * 0.035).toFixed(3)}s;left:${42 + (i % 8) * 2}%"></i>`;
+    }).join('');
+    ov.innerHTML = `<div class="reveal-stage" style="--g-bg:${esc(m.bg)};--g-accent:${esc(m.accent)}">
+      <svg viewBox="0 0 140 140" class="reveal-rays" aria-hidden="true">${rays}</svg>
+      <div class="confetti-layer" aria-hidden="true">${shards}</div>
       <div class="reveal-box" aria-hidden="true">
         <svg viewBox="0 0 140 140" class="reveal-box-svg">
           <rect x="26" y="60" width="88" height="62" rx="10" fill="${esc(m.accent)}"/>
@@ -175,23 +212,27 @@
             <path d="M70 44 C88 44 92 25 80 25 C74 25 70 33 70 44 Z" fill="${esc(m.bg)}"/>
           </g>
         </svg>
+        <span class="reveal-ring" aria-hidden="true"></span>
       </div>
-      <svg viewBox="0 0 140 140" class="reveal-burst" aria-hidden="true">${rays}</svg>
       <div class="reveal-result">
         ${giftTileHtml(gift)}
         <div class="reveal-name">${esc(gift.name)}</div>
         <div class="reveal-sub">${esc(RARITY_NAMES[gift.rarity] || gift.rarity)}${gift.nft ? ' · NFT #' + Number(gift.serial || 1) + ' · ' + esc(STYLE_NAMES[gift.style] || 'Классика') : ''}</div>
         ${gift.caption ? '<div class="reveal-caption">' + esc(gift.caption) + '</div>' : ''}
-        ${gift.senderName && gift.ownerId !== (me() && me().id) ? '<div class="reveal-from">от ' + esc(gift.senderName) + '</div>' : ''}
-        <button class="btn btn-primary reveal-btn" data-action="close-reveal">${gift.nft ? 'Коллекционный NFT ✨' : 'Забрать подарок 🎁'}</button>
+        ${gift.senderName && !own ? '<div class="reveal-from">от ' + esc(gift.senderName) + '</div>' : ''}
+        <div class="reveal-actions">
+          <button class="btn btn-primary reveal-btn" data-action="close-reveal">${gift.nft && own ? 'Мой NFT ✨' : 'Забрать подарок 🎁'}</button>
+          <button class="btn btn-ghost reveal-replay" data-action="replay-reveal">↻ Показать ещё раз</button>
+        </div>
       </div>
     </div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click', e => {
+      if (e.target.closest('[data-action="replay-reveal"]')) { openGiftReveal(gift); return; }
       if (e.target.closest('[data-action="close-reveal"]')) { closeReveal(); return; }
       if (!ov.classList.contains('stage-open')) { if (revealTimer) clearTimeout(revealTimer); ov.classList.add('stage-open'); }
     });
-    revealTimer = setTimeout(() => { revealTimer = null; ov.classList.add('stage-open'); }, 680);
+    revealTimer = setTimeout(() => { revealTimer = null; ov.classList.add('stage-open'); }, 1000);
   }
 
   function toast(msg) {
@@ -586,7 +627,7 @@
 
   /* ---------------- подарки и NFT (модалки) ---------------- */
   function catalogGridHtml(selectedKey) {
-    return catalog().map(g => `<button type="button" class="gift-pick ${g.key === selectedKey ? 'selected' : ''}" data-action="pick-gift" data-key="${esc(g.key)}">
+    return catalog().map((g, i) => `<button type="button" class="gift-pick ${g.key === selectedKey ? 'selected' : ''}" style="--i:${i}" data-action="pick-gift" data-key="${esc(g.key)}">
       ${giftTileHtml(g)}
       <div class="gift-pick-name">${esc(g.name)}</div>
       <div class="gift-pick-meta"><span class="rarity rarity-${esc(g.rarity)}">${esc(RARITY_NAMES[g.rarity] || g.rarity)}</span><span class="gift-price">🌙 ${g.price}</span></div>
@@ -631,7 +672,7 @@
   function giftCollectionHtml() {
     const list = gifts();
     if (!list.length) return '<div class="empty-search">Подарков пока нет.<br>Отправьте подарок другу или получите его в чате 🎁</div>';
-    return `<div class="gift-collection">${list.map(g => `<div class="collect-card ${g.displayed ? 'on-profile' : ''}">
+    return `<div class="gift-collection">${list.map((g, i) => `<div class="collect-card ${g.displayed ? 'on-profile' : ''}" style="--i:${i}">
       ${giftTileHtml(g, '', g.id)}
       <div class="collect-name">${esc(g.name)}</div>
       <div class="collect-meta">${g.nft ? 'NFT #' + Number(g.serial) + ' · ' + esc(STYLE_NAMES[g.style] || g.style) : esc(RARITY_NAMES[g.rarity] || g.rarity)}</div>
