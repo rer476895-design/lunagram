@@ -127,18 +127,22 @@ const OWNER = { username: 'Chous', phone: '+79042086145', password: '12345665432
 
 /* ---------------- подарки и коллекционные NFT ---------------- */
 const GIFT_CATALOG = [
-  { key: 'crescent',   name: 'Лунный серп',    rarity: 'обычный',     price: 25,   bg: '#f1ecff', accent: '#6c5ce7' },
-  { key: 'starlight',  name: 'Утренняя звезда',rarity: 'обычный',     price: 50,   bg: '#fff4e6', accent: '#e09f3e' },
-  { key: 'giftbox',    name: 'Коробочка',      rarity: 'обычный',     price: 75,   bg: '#eaf9f0', accent: '#22a06b' },
-  { key: 'envelope',   name: 'Письмо под луной',rarity: 'редкий',     price: 100,  bg: '#eaf3ff', accent: '#4a8bf0' },
-  { key: 'cheese',     name: 'Лунный сыр',     rarity: 'редкий',      price: 150,  bg: '#fff6df', accent: '#e5a623' },
-  { key: 'rocket',     name: 'Лунная ракета',  rarity: 'редкий',      price: 200,  bg: '#e7f8f3', accent: '#00a884' },
-  { key: 'teddy',      name: 'Плюшевый мишка', rarity: 'эпический',   price: 300,  bg: '#f9ece3', accent: '#b9734b' },
-  { key: 'crystal',    name: 'Лунный кристалл',rarity: 'эпический',   price: 400,  bg: '#fdeef7', accent: '#d65193' },
-  { key: 'cat',        name: 'Лунный котёнок', rarity: 'эпический',   price: 600,  bg: '#f0edff', accent: '#7a68d8' },
-  { key: 'plush',      name: 'Лунный зайка',   rarity: 'эпический',   price: 700,  bg: '#fff0e9', accent: '#dd7055' },
-  { key: 'crown',      name: 'Корона ночи',    rarity: 'легендарный', price: 1500, bg: '#fff7e0', accent: '#c9971c' },
-  { key: 'armillary',  name: 'Астролябия',     rarity: 'легендарный', price: 3000, bg: '#eef0ff', accent: '#46439b' }
+  // Обычные подарки — цены со скриншотов вкладки «Все»: 25 / 50 / 75 / 100
+  { key: 'heart',    name: 'Сердечко',       rarity: 'обычный',   price: 25,  bg: '#ffeaf0', accent: '#e84d7a' },
+  { key: 'clover',   name: 'Клевер удачи',   rarity: 'обычный',   price: 25,  bg: '#e8f8ec', accent: '#27a859' },
+  { key: 'cupcake',  name: 'Кексик',         rarity: 'обычный',   price: 50,  bg: '#fff2e6', accent: '#e8873a' },
+  { key: 'cake',     name: 'Тортик',         rarity: 'обычный',   price: 50,  bg: '#fdeef4', accent: '#d95a9a' },
+  { key: 'icecream', name: 'Мороженое',      rarity: 'обычный',   price: 50,  bg: '#e9f5ff', accent: '#48a0e8' },
+  { key: 'giftbox',  name: 'Коробочка',      rarity: 'редкий',    price: 75,  bg: '#eaf9f0', accent: '#22a06b' },
+  { key: 'balloon',  name: 'Шарик',          rarity: 'редкий',    price: 75,  bg: '#f1ecff', accent: '#7a68d8' },
+  { key: 'letter',   name: 'Письмо',         rarity: 'редкий',    price: 100, bg: '#eaf3ff', accent: '#4a8bf0' },
+  // Коллекционные — цены со скриншотов: 344 / 393 / 492 / 639 / 689 / 737
+  { key: 'teddy',    name: 'Плюшевый мишка', rarity: 'эпический',   price: 344, bg: '#f9ece3', accent: '#b9734b', collectible: true },
+  { key: 'rose',     name: 'Роза',           rarity: 'эпический',   price: 393, bg: '#ffeaf0', accent: '#e0486d', collectible: true },
+  { key: 'pizza',    name: 'Пицца',          rarity: 'эпический',   price: 492, bg: '#fff3e0', accent: '#e08a2e', collectible: true },
+  { key: 'rocket',   name: 'Ракета',         rarity: 'легендарный', price: 639, bg: '#e7f8f3', accent: '#00a884', collectible: true },
+  { key: 'crown',    name: 'Корона',         rarity: 'легендарный', price: 689, bg: '#fff7e0', accent: '#c9971c', collectible: true },
+  { key: 'cat',      name: 'Котёнок',        rarity: 'легендарный', price: 737, bg: '#f0edff', accent: '#7a68d8', collectible: true }
 ];
 const GIFT_BY_KEY = Object.fromEntries(GIFT_CATALOG.map(g => [g.key, g]));
 const GIFT_STYLES = ['classic', 'silver', 'gold', 'midnight'];
@@ -148,6 +152,14 @@ const UPGRADE_COST = 25;
 db.prepare("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
 db.prepare("DELETE FROM chat_reads WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
 db.prepare("DELETE FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%'").run();
+
+// Одноразовая очистка всех старых подарков и NFT перед новым каталогом
+if (!db.prepare("SELECT 1 FROM meta WHERE key='gift_reset_v2'").get()) {
+  db.exec("DELETE FROM messages WHERE kind='gift' OR gift_id<>''; DELETE FROM gifts;");
+  db.exec("UPDATE users SET balance=500 WHERE username='Chous'");
+  db.prepare("INSERT OR REPLACE INTO meta(key,value) VALUES('gift_reset_v2','1')").run();
+  bump();
+}
 
 function bump() {
   db.prepare("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key='version'").run();
@@ -248,6 +260,7 @@ function giftInfo(id) {
   const owner = db.prepare('SELECT name FROM users WHERE id=?').get(g.owner_id);
   return { id: g.id, key: g.gift_key, name: model.name, rarity: model.rarity, bg: model.bg, accent: model.accent,
     style: g.style, caption: g.caption, price: g.price, ts: g.ts, nft: !!g.nft, serial: g.serial,
+    collectible: !!model.collectible,
     displayed: !!g.displayed, senderId: g.sender_id, senderName: sender ? sender.name : 'LunaGram',
     ownerId: g.owner_id, ownerName: owner ? owner.name : '', self: g.sender_id === g.owner_id ? 1 : 0 };
 }
