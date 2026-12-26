@@ -126,23 +126,28 @@ if (!msgCols.includes('gift_id')) db.exec("ALTER TABLE messages ADD COLUMN gift_
 const OWNER = { username: 'Chous', phone: '+79042086145', password: '123456654321' };
 
 /* ---------------- подарки и коллекционные NFT ---------------- */
+// Официальные подарки Telegram (Love Heart, Teddy Bear, Gift Box, Red Rose,
+// Birthday Cake, Bouquet of Flowers, Rocket, Champagne Bottle, Trophy,
+// Diamond Ring, Gem) + коллекционные серии; цены со скриншотов: 25/50/75/100 и 344–737
 const GIFT_CATALOG = [
-  // Обычные подарки — цены со скриншотов вкладки «Все»: 25 / 50 / 75 / 100
-  { key: 'heart',    name: 'Сердечко',       rarity: 'обычный',   price: 25,  bg: '#ffeaf0', accent: '#e84d7a' },
-  { key: 'clover',   name: 'Клевер удачи',   rarity: 'обычный',   price: 25,  bg: '#e8f8ec', accent: '#27a859' },
-  { key: 'cupcake',  name: 'Кексик',         rarity: 'обычный',   price: 50,  bg: '#fff2e6', accent: '#e8873a' },
-  { key: 'cake',     name: 'Тортик',         rarity: 'обычный',   price: 50,  bg: '#fdeef4', accent: '#d95a9a' },
-  { key: 'icecream', name: 'Мороженое',      rarity: 'обычный',   price: 50,  bg: '#e9f5ff', accent: '#48a0e8' },
-  { key: 'giftbox',  name: 'Коробочка',      rarity: 'редкий',    price: 75,  bg: '#eaf9f0', accent: '#22a06b' },
-  { key: 'balloon',  name: 'Шарик',          rarity: 'редкий',    price: 75,  bg: '#f1ecff', accent: '#7a68d8' },
-  { key: 'letter',   name: 'Письмо',         rarity: 'редкий',    price: 100, bg: '#eaf3ff', accent: '#4a8bf0' },
-  // Коллекционные — цены со скриншотов: 344 / 393 / 492 / 639 / 689 / 737
-  { key: 'teddy',    name: 'Плюшевый мишка', rarity: 'эпический',   price: 344, bg: '#f9ece3', accent: '#b9734b', collectible: true },
-  { key: 'rose',     name: 'Роза',           rarity: 'эпический',   price: 393, bg: '#ffeaf0', accent: '#e0486d', collectible: true },
-  { key: 'pizza',    name: 'Пицца',          rarity: 'эпический',   price: 492, bg: '#fff3e0', accent: '#e08a2e', collectible: true },
-  { key: 'rocket',   name: 'Ракета',         rarity: 'легендарный', price: 639, bg: '#e7f8f3', accent: '#00a884', collectible: true },
-  { key: 'crown',    name: 'Корона',         rarity: 'легендарный', price: 689, bg: '#fff7e0', accent: '#c9971c', collectible: true },
-  { key: 'cat',      name: 'Котёнок',        rarity: 'легендарный', price: 737, bg: '#f0edff', accent: '#7a68d8', collectible: true }
+  { key: 'heart',       name: 'Сердце',                 rarity: 'обычный',     price: 25,  bg: '#ffe9ef', accent: '#f2567d' },
+  { key: 'teddy',       name: 'Плюшевый мишка',         rarity: 'обычный',     price: 25,  bg: '#f7ebe0', accent: '#b97a50' },
+  { key: 'giftbox',     name: 'Подарочная коробка',     rarity: 'обычный',     price: 25,  bg: '#e7f7ef', accent: '#25a870' },
+  { key: 'rose',        name: 'Красная роза',           rarity: 'редкий',      price: 50,  bg: '#ffe9ec', accent: '#e84564' },
+  { key: 'cake',        name: 'Торт',                   rarity: 'редкий',      price: 50,  bg: '#fff1e3', accent: '#e88b3a' },
+  { key: 'bouquet',     name: 'Букет цветов',           rarity: 'редкий',      price: 50,  bg: '#f6ebff', accent: '#a960d6' },
+  { key: 'rocket',      name: 'Ракета',                 rarity: 'редкий',      price: 50,  bg: '#e7f6ff', accent: '#3a9ce0' },
+  { key: 'champagne',   name: 'Шампанское',             rarity: 'эпический',   price: 75,  bg: '#fff8e2', accent: '#d9a62b' },
+  { key: 'trophy',      name: 'Кубок',                  rarity: 'эпический',   price: 100, bg: '#fff4df', accent: '#d99b26' },
+  { key: 'ring',        name: 'Бриллиантовое кольцо',   rarity: 'эпический',   price: 100, bg: '#e8f4ff', accent: '#4c9be8' },
+  { key: 'gem',         name: 'Самоцвет',               rarity: 'эпический',   price: 100, bg: '#f3ecff', accent: '#8a63d8' },
+  // Коллекционные подарки Telegram — цены со скриншотов: 344 / 393 / 492 / 639 / 689 / 737
+  { key: 'eternalrose', name: 'Вечная роза',            rarity: 'эпический',   price: 344, bg: '#ffe8ee', accent: '#d93b63', collectible: true },
+  { key: 'snowglobe',   name: 'Снежный шар',            rarity: 'эпический',   price: 393, bg: '#e8f4ff', accent: '#4e9ed8', collectible: true },
+  { key: 'genielamp',   name: 'Лампа джинна',           rarity: 'легендарный', price: 492, bg: '#fff3e0', accent: '#d88f2e', collectible: true },
+  { key: 'durovcap',    name: 'Кепка Дурова',           rarity: 'легендарный', price: 639, bg: '#eaf0f8', accent: '#3c6ea8', collectible: true },
+  { key: 'perfume',     name: 'Флакон духов',           rarity: 'легендарный', price: 689, bg: '#fdeadf', accent: '#cf6b9c', collectible: true },
+  { key: 'pepe',        name: 'Плюшевый Пепе',          rarity: 'легендарный', price: 737, bg: '#e9f7e6', accent: '#45a352', collectible: true }
 ];
 const GIFT_BY_KEY = Object.fromEntries(GIFT_CATALOG.map(g => [g.key, g]));
 const GIFT_STYLES = ['classic', 'silver', 'gold', 'midnight'];
@@ -153,11 +158,11 @@ db.prepare("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE ty
 db.prepare("DELETE FROM chat_reads WHERE chat_id IN (SELECT id FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%')").run();
 db.prepare("DELETE FROM chats WHERE type='demo' OR peer_id LIKE 'peer_%'").run();
 
-// Одноразовая очистка всех старых подарков и NFT перед новым каталогом
-if (!db.prepare("SELECT 1 FROM meta WHERE key='gift_reset_v2'").get()) {
+// Одноразовая очистка подарков и NFT перед переходом на официальный каталог Telegram
+if (!db.prepare("SELECT 1 FROM meta WHERE key='gift_reset_v3'").get()) {
   db.exec("DELETE FROM messages WHERE kind='gift' OR gift_id<>''; DELETE FROM gifts;");
   db.exec("UPDATE users SET balance=500 WHERE username='Chous'");
-  db.prepare("INSERT OR REPLACE INTO meta(key,value) VALUES('gift_reset_v2','1')").run();
+  db.prepare("INSERT OR REPLACE INTO meta(key,value) VALUES('gift_reset_v3','1')").run();
   bump();
 }
 
