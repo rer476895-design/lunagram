@@ -90,6 +90,27 @@
           <circle cx="60" cy="60" r="5" fill="${c}"/>
         </g>
         <g class="art-twinkle">${spark(94, 28, 2.5, .2)}${spark(26, 90, 2, .7)}</g>`,
+      giftbox: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-hop">
+          <rect x="30" y="56" width="60" height="46" rx="7" fill="${c}"/>
+          <rect x="55" y="56" width="10" height="46" class="art-cut"/>
+          <g class="art-bob">
+            <rect x="25" y="44" width="70" height="16" rx="5" fill="${c}" opacity=".85"/>
+            <rect x="55" y="44" width="10" height="16" class="art-cut"/>
+            <path d="M60 44 C44 44 40 26 52 26 C58 26 60 36 60 44 Z" fill="${c}" opacity=".6"/>
+            <path d="M60 44 C76 44 80 26 68 26 C62 26 60 36 60 44 Z" fill="${c}" opacity=".6"/>
+          </g>
+        </g>
+        <g class="art-twinkle">${spark(94, 34, 2.4, .2)}${spark(24, 92, 2, .8)}</g>`,
+      cheese: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-float"><g class="art-sway">
+          <path d="M24 74 L92 42 L96 78 Q96 90 84 90 L30 90 Q22 90 24 74 Z" fill="${c}"/>
+          <circle cx="48" cy="74" r="7" class="art-cut art-pulse"/>
+          <circle cx="72" cy="64" r="5" class="art-cut art-pulse" style="animation-delay:.5s"/>
+          <circle cx="82" cy="80" r="4" class="art-cut"/>
+          <path d="M24 74 L92 42" class="art-line" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+        </g></g>
+        <g class="art-twinkle">${spark(32, 36, 2.4, .1)}${spark(94, 28, 1.8, .7)}</g>`,
       envelope: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
         <g class="art-float">
           <rect x="34" y="18" width="52" height="42" rx="5" fill="${c}" opacity=".32" class="art-letter"/>
@@ -133,6 +154,32 @@
           <path d="M57 78 h6 l-3 4 Z" class="art-cut"/>
         </g>
         <g class="art-twinkle">${spark(92, 34, 2, .5)}${spark(27, 92, 1.7, 1.1)}</g>`,
+      teddy: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-hop">
+          <g class="art-ear-l"><circle cx="38" cy="38" r="12" fill="${c}"/><circle cx="38" cy="38" r="6" class="art-cut"/></g>
+          <g class="art-ear-r"><circle cx="82" cy="38" r="12" fill="${c}"/><circle cx="82" cy="38" r="6" class="art-cut"/></g>
+          <ellipse cx="60" cy="82" rx="24" ry="21" fill="${c}"/>
+          <circle cx="60" cy="54" r="24" fill="${c}"/>
+          <ellipse cx="60" cy="62" rx="11" ry="9" class="art-cut" opacity=".85"/>
+          <circle cx="52" cy="51" r="2.8" class="art-cut art-blink"/><circle cx="68" cy="51" r="2.8" class="art-cut art-blink"/>
+          <ellipse cx="60" cy="59" rx="3.4" ry="2.4" fill="${c}"/>
+          <path d="M56 64 q4 4 8 0" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+          <g class="art-wave"><ellipse cx="32" cy="76" rx="8" ry="11" transform="rotate(-28 32 76)" fill="${c}"/></g>
+          <ellipse cx="88" cy="76" rx="8" ry="11" transform="rotate(28 88 76)" fill="${c}"/>
+        </g>
+        <g class="art-twinkle">${spark(96, 26, 2.2, .3)}${spark(24, 94, 1.8, .9)}</g>`,
+      cat: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
+        <g class="art-tail"><path d="M84 84 q18 -4 14 -22" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/></g>
+        <g class="art-hop">
+          <path d="M36 46 L32 22 L52 36 Z" fill="${c}"/><path d="M84 46 L88 22 L68 36 Z" fill="${c}"/>
+          <ellipse cx="60" cy="74" rx="25" ry="21" fill="${c}"/>
+          <circle cx="60" cy="56" r="23" fill="${c}"/>
+          <circle cx="52" cy="53" r="2.8" class="art-cut art-blink"/><circle cx="68" cy="53" r="2.8" class="art-cut art-blink"/>
+          <path d="M57 60 h6 l-3 3 Z" class="art-cut"/>
+          <path d="M38 62 l-12 -3 M38 67 l-12 2 M82 62 l12 -3 M82 67 l12 2" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+          <path d="M46 84 q14 6 28 0" fill="none" class="art-line" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g class="art-twinkle">${spark(94, 32, 2.3, .2)}${spark(26, 92, 1.8, .8)}</g>`,
       crown: `<circle cx="60" cy="60" r="43" ${soft} stroke-width="1.5"/>
         <g class="art-float">
           <g class="art-tilt">
@@ -611,11 +658,36 @@
   /* ---------------- модалки ---------------- */
   function openModal(html) { document.getElementById('modal-root').innerHTML = '<div class="modal-overlay" data-action="close-modal"><div class="modal">' + html + '</div></div>'; }
   function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
-  function openNewChatModal() {
-    const others = (data.users || []).map(u => `<div class="card channel-row" data-action="start-chat" data-id="${esc(u.id)}">${avatar(u.emoji, u.color, 'md')}
+  function chatFindResultsHtml() {
+    const s = ui.chatFind || { q: '', results: [], searching: false };
+    if (s.searching) return '<div class="empty-search">Ищем…</div>';
+    if (s.q.replace(/^@/, '').trim().length < 2) return '<div class="empty-search">Введите @username человека, чтобы найти его</div>';
+    const list = (s.results || []).filter(u => !u.self);
+    if (!list.length) return '<div class="empty-search">Пользователь с таким @username не найден</div>';
+    return list.map(u => `<div class="card channel-row" data-action="start-chat" data-id="${esc(u.id)}">${avatar(u.emoji, u.color, 'md')}
       <div class="channel-info"><div class="channel-name">${esc(u.name)}</div><div class="channel-meta">@${esc(u.username)} · нажмите, чтобы написать</div></div></div>`).join('');
-    openModal(`<h3>Новый чат</h3><p class="modal-sub">Выберите собеседника</p>
-      ${others || '<div class="empty-search">Других пользователей пока нет — пригласите друзей зарегистрироваться</div>'}
+  }
+  async function searchChatUser(q) {
+    ui.chatFind = ui.chatFind || { q: '', results: [], searching: false };
+    ui.chatFind.q = q;
+    const clean = String(q || '').trim().replace(/^@/, '');
+    if (clean.length < 2) { ui.chatFind.results = []; ui.chatFind.searching = false; }
+    else {
+      ui.chatFind.searching = true;
+      const box = document.getElementById('chat-find-results');
+      if (box) box.innerHTML = chatFindResultsHtml();
+      try { const r = await api('/api/users/search?q=' + encodeURIComponent(clean)); ui.chatFind.results = r.users || []; }
+      catch (e) { ui.chatFind.results = []; }
+      ui.chatFind.searching = false;
+    }
+    const box = document.getElementById('chat-find-results');
+    if (box) box.innerHTML = chatFindResultsHtml();
+  }
+  function openNewChatModal() {
+    ui.chatFind = ui.chatFind || { q: '', results: [], searching: false };
+    openModal(`<h3>Новый чат</h3><p class="modal-sub">Найдите человека по @username</p>
+      <input id="chat-find-input" class="gift-caption" autocomplete="off" maxlength="32" placeholder="@username" value="${esc(ui.chatFind.q)}">
+      <div id="chat-find-results" class="gift-search-results">${chatFindResultsHtml()}</div>
       <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Закрыть</button></div>`);
   }
   async function startChat(peerId) {
@@ -626,38 +698,116 @@
   }
 
   /* ---------------- подарки и NFT (модалки) ---------------- */
-  function catalogGridHtml(selectedKey) {
-    return catalog().map((g, i) => `<button type="button" class="gift-pick ${g.key === selectedKey ? 'selected' : ''}" style="--i:${i}" data-action="pick-gift" data-key="${esc(g.key)}">
+  function giftPickHtml(g, i, selected, owned) {
+    const meta = owned ? (g.nft ? 'NFT #' + Number(g.serial) : 'Из коллекции') : '🌙 ' + g.price;
+    return `<button type="button" class="gift-pick ${selected ? 'selected' : ''}" style="--i:${i}"
+      data-action="${owned ? 'pick-owned-gift' : 'pick-gift'}" ${owned ? 'data-giftid="' + esc(g.id) + '"' : 'data-key="' + esc(g.key) + '"'}>
       ${giftTileHtml(g)}
       <div class="gift-pick-name">${esc(g.name)}</div>
-      <div class="gift-pick-meta"><span class="rarity rarity-${esc(g.rarity)}">${esc(RARITY_NAMES[g.rarity] || g.rarity)}</span><span class="gift-price">🌙 ${g.price}</span></div>
-    </button>`).join('');
+      <div class="gift-pick-meta"><span class="rarity rarity-${esc(g.rarity)}">${esc(RARITY_NAMES[g.rarity] || g.rarity)}</span><span class="gift-price">${meta}</span></div>
+    </button>`;
+  }
+  function catalogGridHtml(selectedKey) {
+    return catalog().map((g, i) => giftPickHtml(g, i, g.key === selectedKey, false)).join('');
+  }
+  function ownedGiftGridHtml(list, selectedId) {
+    if (!list.length) return '<div class="empty-search">Здесь пока пусто — подарите или получите подарок 🎁</div>';
+    return list.map((g, i) => giftPickHtml(g, i, g.id === selectedId, true)).join('');
+  }
+  function recipientResultsHtml(q) {
+    const s = ui.giftSend || {};
+    if (s.peerId) {
+      const label = s.peerUsername ? '@' + esc(s.peerUsername) : 'Вы';
+      return `<div class="recipient-selected">${avatar(s.peerEmoji || '🌙', s.peerColor || '#6c5ce7', 'xs')}
+        <div><b>${esc(s.peerName || label)}</b><small>${esc(label)} · получатель</small></div>
+        <button type="button" class="recipient-clear" data-action="clear-recipient" title="Сменить получателя">✕</button></div>`;
+    }
+    if (s.searching) return '<div class="empty-search">Ищем…</div>';
+    if (!q || q.replace(/^@/, '').length < 2) return '<div class="empty-search">Напишите @username человека, чтобы найти его</div>';
+    const list = s.results || [];
+    if (!list.length) return '<div class="empty-search">Пользователь с таким @username не найден</div>';
+    return list.map(u => `<button type="button" class="recipient-row" data-action="pick-recipient" data-id="${esc(u.id)}"
+      data-name="${esc(u.name)}" data-username="${esc(u.username)}" data-emoji="${esc(u.emoji)}" data-color="${esc(u.color)}">
+      ${avatar(u.emoji, u.color, 'sm')}<div><b>${esc(u.name)}</b><small>@${esc(u.username)}${u.self ? ' · вы' : ''}</small></div><span class="recipient-pick">Выбрать</span></button>`).join('');
+  }
+  async function searchRecipient(q) {
+    if (!ui.giftSend) return;
+    ui.giftSend.query = q;
+    ui.giftSend.peerId = '';
+    const clean = String(q || '').trim().replace(/^@/, '');
+    if (clean.length < 2) { ui.giftSend.results = []; ui.giftSend.searching = false; }
+    else {
+      ui.giftSend.searching = true;
+      const box = document.getElementById('gift-search-results');
+      if (box) box.innerHTML = recipientResultsHtml(clean);
+      try {
+        const r = await api('/api/users/search?q=' + encodeURIComponent(clean));
+        ui.giftSend.results = r.users || [];
+      } catch (e) { ui.giftSend.results = []; }
+      ui.giftSend.searching = false;
+    }
+    const box = document.getElementById('gift-search-results');
+    if (box) box.innerHTML = recipientResultsHtml(clean);
   }
   function openGiftSendModal(peerId, giftKey) {
-    const users = data.users || [];
-    ui.giftSend = { peerId: peerId || (ui.giftSend && ui.giftSend.peerId) || (users[0] && users[0].id) || '',
-      giftKey: giftKey || (ui.giftSend && ui.giftSend.giftKey) || (catalog()[0] && catalog()[0].key) || '',
-      caption: (ui.giftSend && ui.giftSend.caption) || '' };
-    const chosen = catalog().find(g => g.key === ui.giftSend.giftKey) || catalog()[0];
-    openModal(`<h3>Отправить подарок</h3><p class="modal-sub">Выберите получателя и подарок</p>
-      ${users.length ? `<div class="gift-recipients">${users.map(u => `<button type="button" class="recipient-chip ${u.id === ui.giftSend.peerId ? 'selected' : ''}" data-action="pick-recipient" data-id="${esc(u.id)}">${avatar(u.emoji, u.color, 'xs')}<span>${esc(u.name)}</span></button>`).join('')}</div>`
-        : '<div class="empty-search">Других пользователей пока нет — пригласите друзей зарегистрироваться</div>'}
-      <div class="gift-catalog">${catalogGridHtml(ui.giftSend.giftKey)}</div>
+    const prev = ui.giftSend || {};
+    ui.giftSend = {
+      peerId: peerId === me().id ? me().id : (peerId || ''),
+      peerName: peerId === me().id ? me().name : '',
+      peerUsername: '', peerEmoji: '', peerColor: '',
+      tab: 'all', giftKey: giftKey || prev.giftKey || (catalog()[0] && catalog()[0].key) || '',
+      ownedGiftId: '', query: '', results: [], searching: false, caption: prev.caption || ''
+    };
+    if (peerId && peerId !== me().id) {
+      const u = (data.users || []).find(x => x.id === peerId);
+      if (u) { ui.giftSend.peerName = u.name; ui.giftSend.peerUsername = u.username; ui.giftSend.peerEmoji = u.emoji; ui.giftSend.peerColor = u.color; }
+    }
+    if (peerId === me().id) {
+      ui.giftSend.peerUsername = me().username; ui.giftSend.peerEmoji = me().emoji; ui.giftSend.peerColor = me().color;
+    }
+    renderGiftSendModal();
+  }
+  function renderGiftSendModal() {
+    const s = ui.giftSend; if (!s) return;
+    const mine = gifts().filter(g => !g.nft), collectible = gifts().filter(g => g.nft);
+    const chosen = s.tab === 'all'
+      ? catalog().find(g => g.key === s.giftKey) || catalog()[0]
+      : (s.tab === 'mine' ? mine : collectible).find(g => g.id === s.ownedGiftId);
+    const grid = s.tab === 'all' ? catalogGridHtml(s.giftKey)
+      : s.tab === 'mine' ? ownedGiftGridHtml(mine, s.ownedGiftId)
+      : ownedGiftGridHtml(collectible, s.ownedGiftId);
+    const btnLabel = chosen ? (s.tab === 'all' ? 'Подарить за 🌙 ' + chosen.price
+      : chosen.nft ? 'Подарить NFT #' + Number(chosen.serial) : 'Подарить из коллекции') : 'Подарить';
+    openModal(`<h3>Отправить подарок</h3><p class="modal-sub">Дарите подарки, которые можно хранить в профиле и коллекции</p>
+      <div class="gift-find">
+        <div class="gift-find-row">
+          <input id="gift-user-search" class="gift-caption" autocomplete="off" maxlength="32" placeholder="Введите @username" value="${esc(s.query)}">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="gift-self">Себе</button>
+        </div>
+        <div id="gift-search-results" class="gift-search-results">${recipientResultsHtml(s.query)}</div>
+      </div>
+      <div class="segmented gift-seg">
+        <button class="${s.tab === 'all' ? 'active' : ''}" data-action="gift-send-tab" data-tab="all">Все</button>
+        <button class="${s.tab === 'mine' ? 'active' : ''}" data-action="gift-send-tab" data-tab="mine">Мои</button>
+        <button class="${s.tab === 'collectible' ? 'active' : ''}" data-action="gift-send-tab" data-tab="collectible">Коллекционные</button>
+      </div>
+      <div class="gift-catalog">${grid}</div>
       <div class="gift-send-foot">
-        <div class="gift-send-sum"><b>${esc(chosen.name)}</b><span>🌙 ${chosen.price} · баланс ${Number(me().balance || 0).toLocaleString('ru-RU')}</span></div>
-        <input id="gift-caption" class="gift-caption" maxlength="200" placeholder="Подпись к подарку (необязательно)" value="${esc(ui.giftSend.caption)}">
-        <button class="btn btn-primary btn-block" data-action="send-gift-confirm" ${!ui.giftSend.peerId ? 'disabled' : ''}>Подарить за 🌙 ${chosen.price}</button>
+        <div class="gift-send-sum"><b>${esc(chosen ? chosen.name : 'Выберите подарок')}</b>
+          <span>${s.tab === 'all' ? 'баланс ' + Number(me().balance || 0).toLocaleString('ru-RU') + ' 🌙' : 'из вашей коллекции'}</span></div>
+        <input id="gift-caption" class="gift-caption" maxlength="200" placeholder="Подпись к подарку (необязательно)" value="${esc(s.caption)}">
+        <button class="btn btn-primary btn-block" data-action="send-gift-confirm" ${!s.peerId || !chosen ? 'disabled' : ''}>${btnLabel}</button>
       </div>`);
   }
   async function sendGiftConfirm() {
-    const caption = document.getElementById('gift-caption');
-    ui.giftSend.caption = caption ? caption.value.trim() : '';
-    const peerId = ui.giftSend.peerId;
+    const captionEl = document.getElementById('gift-caption');
+    ui.giftSend.caption = captionEl ? captionEl.value.trim() : '';
+    const s = ui.giftSend, peerId = s.peerId;
     try {
-      const res = await api('/api/gifts/send', { method: 'POST', body: {
-        peerId, giftKey: ui.giftSend.giftKey, caption: ui.giftSend.caption
-      } });
-      apply(res); ui.giftSend.caption = ''; closeModal();
+      const res = s.tab === 'all'
+        ? await api('/api/gifts/send', { method: 'POST', body: { peerId, giftKey: s.giftKey, caption: s.caption } })
+        : await api('/api/gifts/' + encodeURIComponent(s.ownedGiftId) + '/regift', { method: 'POST', body: { peerId, caption: s.caption } });
+      apply(res); ui.giftSend = null; closeModal();
       if (ui.tab !== 'chats') switchTab('chats'); else renderTab();
       const chat = chats().find(c => c.peerId === peerId);
       if (chat) {
@@ -665,7 +815,7 @@
         const last = chat.messages[chat.messages.length - 1];
         if (last && last.gift) openGiftReveal(last.gift);
       }
-      toast('Подарок отправлен 🎁');
+      toast(peerId === me().id ? 'Подарок себе 🎁' : 'Подарок отправлен 🎁');
     } catch (e) { toast(e.message); }
   }
 
@@ -695,7 +845,8 @@
       ${ui.giftsTab === 'collection'
         ? (dg ? `<div class="displayed-banner">${giftTileHtml(dg)}<div><div class="displayed-label">Показан на профиле</div><div class="displayed-name">${esc(dg.name)}${dg.nft ? ' · NFT #' + Number(dg.serial) : ''}</div></div></div>` : '') + giftCollectionHtml()
         : `<div class="gift-catalog">${catalogGridHtml('')}</div>`}
-      <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Закрыть</button></div>`);
+      <div class="modal-actions"><button class="btn btn-primary" data-action="open-gift-send">🎁 Отправить подарок</button>
+        <button class="btn btn-ghost" data-action="close-modal">Закрыть</button></div>`);
   }
   function openUpgradeModal(giftId) {
     const g = gifts().find(x => x.id === giftId); if (!g) return;
@@ -721,13 +872,38 @@
       onDataChanged(); renderTab(); openGiftsModal('collection'); toast('Профиль обновлён');
     } catch (e) { toast(e.message); }
   }
+  function transferResultsHtml() {
+    const s = ui.transferFind || { q: '', results: [], searching: false };
+    if (s.searching) return '<div class="empty-search">Ищем…</div>';
+    if (s.q.replace(/^@/, '').trim().length < 2) return '<div class="empty-search">Введите @username нового владельца</div>';
+    const list = (s.results || []).filter(u => !u.self);
+    if (!list.length) return '<div class="empty-search">Пользователь с таким @username не найден</div>';
+    return list.map(u => `<div class="card channel-row" data-action="confirm-transfer" data-id="${esc(ui.transferGiftId)}" data-peer="${esc(u.id)}">
+      ${avatar(u.emoji, u.color, 'md')}<div class="channel-info"><div class="channel-name">${esc(u.name)}</div><div class="channel-meta">@${esc(u.username)} · передать</div></div></div>`).join('');
+  }
+  async function searchTransferUser(q) {
+    ui.transferFind = ui.transferFind || { q: '', results: [], searching: false };
+    ui.transferFind.q = q;
+    const clean = String(q || '').trim().replace(/^@/, '');
+    if (clean.length < 2) { ui.transferFind.results = []; ui.transferFind.searching = false; }
+    else {
+      ui.transferFind.searching = true;
+      const box = document.getElementById('transfer-find-results');
+      if (box) box.innerHTML = transferResultsHtml();
+      try { const r = await api('/api/users/search?q=' + encodeURIComponent(clean)); ui.transferFind.results = r.users || []; }
+      catch (e) { ui.transferFind.results = []; }
+      ui.transferFind.searching = false;
+    }
+    const box = document.getElementById('transfer-find-results');
+    if (box) box.innerHTML = transferResultsHtml();
+  }
   function openTransferModal(giftId) {
     const g = gifts().find(x => x.id === giftId); if (!g) return;
-    const users = data.users || [];
-    openModal(`<h3>Передать NFT</h3><p class="modal-sub">«${esc(g.name)}» #${Number(g.serial)} — выберите нового владельца</p>
-      ${users.length ? users.map(u => `<div class="card channel-row" data-action="confirm-transfer" data-id="${esc(giftId)}" data-peer="${esc(u.id)}">
-        ${avatar(u.emoji, u.color, 'md')}<div class="channel-info"><div class="channel-name">${esc(u.name)}</div><div class="channel-meta">@${esc(u.username)} · передать</div></div></div>`).join('')
-        : '<div class="empty-search">Других пользователей пока нет</div>'}
+    ui.transferGiftId = giftId;
+    ui.transferFind = ui.transferFind || { q: '', results: [], searching: false };
+    openModal(`<h3>Передать NFT</h3><p class="modal-sub">«${esc(g.name)}» #${Number(g.serial)} — найдите нового владельца по @username</p>
+      <input id="transfer-find-input" class="gift-caption" autocomplete="off" maxlength="32" placeholder="@username" value="${esc(ui.transferFind.q)}">
+      <div id="transfer-find-results" class="gift-search-results">${transferResultsHtml()}</div>
       <div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Отмена</button></div>`);
   }
   async function confirmTransfer(giftId, peerId) {
@@ -788,8 +964,55 @@
       case 'open-gift-send': openGiftSendModal(); break;
       case 'open-gifts': openGiftsModal('collection'); break;
       case 'gifts-tab': ui.giftsTab = el.dataset.tab; openGiftsModal(ui.giftsTab); break;
-      case 'pick-recipient': openGiftSendModal(id, ui.giftSend.giftKey); break;
-      case 'pick-gift': openGiftSendModal(ui.giftsTab === 'catalog' ? '' : ui.giftSend.peerId, el.dataset.key); break;
+      case 'gift-send-tab':
+        if (ui.giftSend) {
+          const ci = document.getElementById('gift-caption'); if (ci) ui.giftSend.caption = ci.value;
+          ui.giftSend.tab = el.dataset.tab; renderGiftSendModal();
+        }
+        break;
+      case 'gift-self':
+        if (ui.giftSend) {
+          const ci = document.getElementById('gift-caption'); if (ci) ui.giftSend.caption = ci.value;
+          ui.giftSend.peerId = me().id; ui.giftSend.peerName = me().name;
+          ui.giftSend.peerUsername = me().username; ui.giftSend.peerEmoji = me().emoji; ui.giftSend.peerColor = me().color;
+          ui.giftSend.results = [];
+          renderGiftSendModal();
+        }
+        break;
+      case 'clear-recipient':
+        if (ui.giftSend) {
+          ui.giftSend.peerId = ''; ui.giftSend.peerName = ''; ui.giftSend.peerUsername = '';
+          const box = document.getElementById('gift-search-results');
+          if (box) box.innerHTML = recipientResultsHtml(ui.giftSend.query);
+          const btn = document.querySelector('[data-action="send-gift-confirm"]');
+          if (btn) btn.disabled = true;
+        }
+        break;
+      case 'pick-recipient':
+        if (ui.giftSend) {
+          const ci = document.getElementById('gift-caption'); if (ci) ui.giftSend.caption = ci.value;
+          ui.giftSend.peerId = id;
+          ui.giftSend.peerName = el.dataset.name || '';
+          ui.giftSend.peerUsername = el.dataset.username || '';
+          ui.giftSend.peerEmoji = el.dataset.emoji || '🌙';
+          ui.giftSend.peerColor = el.dataset.color || '#6c5ce7';
+          renderGiftSendModal();
+        }
+        break;
+      case 'pick-gift':
+        if (ui.giftSend) {
+          const ci = document.getElementById('gift-caption'); if (ci) ui.giftSend.caption = ci.value;
+          ui.giftSend.tab = 'all';
+          ui.giftSend.giftKey = el.dataset.key; ui.giftSend.ownedGiftId = '';
+          renderGiftSendModal();
+        } else openGiftSendModal('', el.dataset.key);
+        break;
+      case 'pick-owned-gift':
+        if (ui.giftSend) {
+          const ci = document.getElementById('gift-caption'); if (ci) ui.giftSend.caption = ci.value;
+          ui.giftSend.ownedGiftId = id; renderGiftSendModal();
+        }
+        break;
       case 'send-gift-confirm': sendGiftConfirm(); break;
       case 'upgrade-gift': openUpgradeModal(id); break;
       case 'pick-style': ui.upgradeStyle = el.dataset.style; openUpgradeModal(id); break;
@@ -807,10 +1030,37 @@
     else if (e.target.id === 'channel-form') createChannel(e.target);
     else if (e.target.id === 'settings-form') saveSettings(e.target);
   });
+  let searchTimer = null;
   document.addEventListener('input', e => {
     if (e.target.id === 'chat-search') renderChatList(e.target.value);
+    if (e.target.id === 'gift-user-search') {
+      clearTimeout(searchTimer);
+      const q = e.target.value;
+      searchTimer = setTimeout(() => searchRecipient(q), 220);
+    }
+    if (e.target.id === 'chat-find-input') {
+      clearTimeout(searchTimer);
+      const q = e.target.value;
+      searchTimer = setTimeout(() => searchChatUser(q), 220);
+    }
+    if (e.target.id === 'transfer-find-input') {
+      clearTimeout(searchTimer);
+      const q = e.target.value;
+      searchTimer = setTimeout(() => searchTransferUser(q), 220);
+    }
     if (e.target.id === 'message-input' || e.target.id === 'channel-post-input') {
       e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 110) + 'px';
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'gift-user-search') {
+      e.preventDefault(); clearTimeout(searchTimer); searchRecipient(e.target.value);
+    }
+    if (e.key === 'Enter' && e.target.id === 'chat-find-input') {
+      e.preventDefault(); clearTimeout(searchTimer); searchChatUser(e.target.value);
+    }
+    if (e.key === 'Enter' && e.target.id === 'transfer-find-input') {
+      e.preventDefault(); clearTimeout(searchTimer); searchTransferUser(e.target.value);
     }
   });
 

@@ -129,9 +129,13 @@ const OWNER = { username: 'Chous', phone: '+79042086145', password: '12345665432
 const GIFT_CATALOG = [
   { key: 'crescent',   name: 'Лунный серп',    rarity: 'обычный',     price: 25,   bg: '#f1ecff', accent: '#6c5ce7' },
   { key: 'starlight',  name: 'Утренняя звезда',rarity: 'обычный',     price: 50,   bg: '#fff4e6', accent: '#e09f3e' },
+  { key: 'giftbox',    name: 'Коробочка',      rarity: 'обычный',     price: 75,   bg: '#eaf9f0', accent: '#22a06b' },
   { key: 'envelope',   name: 'Письмо под луной',rarity: 'редкий',     price: 100,  bg: '#eaf3ff', accent: '#4a8bf0' },
+  { key: 'cheese',     name: 'Лунный сыр',     rarity: 'редкий',      price: 150,  bg: '#fff6df', accent: '#e5a623' },
   { key: 'rocket',     name: 'Лунная ракета',  rarity: 'редкий',      price: 200,  bg: '#e7f8f3', accent: '#00a884' },
+  { key: 'teddy',      name: 'Плюшевый мишка', rarity: 'эпический',   price: 300,  bg: '#f9ece3', accent: '#b9734b' },
   { key: 'crystal',    name: 'Лунный кристалл',rarity: 'эпический',   price: 400,  bg: '#fdeef7', accent: '#d65193' },
+  { key: 'cat',        name: 'Лунный котёнок', rarity: 'эпический',   price: 600,  bg: '#f0edff', accent: '#7a68d8' },
   { key: 'plush',      name: 'Лунный зайка',   rarity: 'эпический',   price: 700,  bg: '#fff0e9', accent: '#dd7055' },
   { key: 'crown',      name: 'Корона ночи',    rarity: 'легендарный', price: 1500, bg: '#fff7e0', accent: '#c9971c' },
   { key: 'armillary',  name: 'Астролябия',     rarity: 'легендарный', price: 3000, bg: '#eef0ff', accent: '#46439b' }
@@ -245,7 +249,7 @@ function giftInfo(id) {
   return { id: g.id, key: g.gift_key, name: model.name, rarity: model.rarity, bg: model.bg, accent: model.accent,
     style: g.style, caption: g.caption, price: g.price, ts: g.ts, nft: !!g.nft, serial: g.serial,
     displayed: !!g.displayed, senderId: g.sender_id, senderName: sender ? sender.name : 'LunaGram',
-    ownerId: g.owner_id, ownerName: owner ? owner.name : '' };
+    ownerId: g.owner_id, ownerName: owner ? owner.name : '', self: g.sender_id === g.owner_id ? 1 : 0 };
 }
 
 function buildState(userId) {
@@ -322,6 +326,15 @@ async function handleApi(req, res, url) {
 
   if (method === 'GET' && p === '/api/state') return json(res, 200, buildState(userId));
 
+  // Поиск человека строго по @username (нужно ввести имя пользователя)
+  if (method === 'GET' && p === '/api/users/search') {
+    const q = String(url.searchParams.get('q') || '').trim().replace(/^@/, '').toLowerCase();
+    if (q.length < 2) return json(res, 200, { users: [] });
+    const rows = db.prepare('SELECT id,name,username,emoji,color FROM users WHERE username_lower LIKE ? ORDER BY CASE WHEN username_lower=? THEN 0 WHEN username_lower LIKE ? THEN 1 ELSE 2 END, username LIMIT 20')
+      .all('%' + q + '%', q, q + '%');
+    return json(res, 200, { users: rows.map(u => ({ ...u, self: u.id === userId })) });
+  }
+
   if (method === 'POST' && p === '/api/update-profile') {
     const b = await readBody(req);
     const name = String(b.name || '').trim(), pass = String(b.password || '');
@@ -390,7 +403,7 @@ async function handleApi(req, res, url) {
     if (!model) return fail(res, 400, 'Подарок не найден');
     if (caption.length > 200) return fail(res, 400, 'Подпись слишком длинная');
     const peer = db.prepare('SELECT id,name FROM users WHERE id=?').get(peerId);
-    if (!peer || peer.id === userId) return fail(res, 400, 'Выберите другого пользователя');
+    if (!peer) return fail(res, 400, 'Получатель не найден — введите @username');
     const meUser = db.prepare('SELECT balance FROM users WHERE id=?').get(userId);
     if (meUser.balance < model.price) return fail(res, 400, 'Недостаточно лун 🌙 — заберите их в Настройках');
     const now = Date.now(), gid = uid('g');
@@ -403,7 +416,7 @@ async function handleApi(req, res, url) {
         .run(gid, model.key, 'classic', userId, peerId, caption, model.price, now);
       if (!db.prepare('SELECT 1 FROM chats WHERE id=?').get(chatId)) {
         db.prepare('INSERT INTO chats(id,type,peer_id,member_a,member_b,created_at) VALUES(?,?,?,?,?,?)')
-          .run(chatId, 'private', peerId, a[0], a[1], now);
+          .run(chatId, 'private', peerId === userId ? '' : peerId, a[0], a[1], now);
       }
       db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts,kind,gift_id) VALUES(?,?,?,?,?,?,?)')
         .run(uid('m'), chatId, userId, caption, now, 'gift', gid);
@@ -414,7 +427,34 @@ async function handleApi(req, res, url) {
     return json(res, 200, { giftId: gid, state: buildState(userId) });
   }
 
+  // Подарить подарок из своей коллекции (обычный подарок или NFT)
   let gm;
+  if ((gm = p.match(/^\/api\/gifts\/([^/]+)\/regift$/)) && method === 'POST') {
+    const gift = db.prepare('SELECT * FROM gifts WHERE id=?').get(gm[1]);
+    if (!gift || gift.owner_id !== userId) return fail(res, 404, 'Подарок не найден');
+    const b = await readBody(req);
+    const peerId = String(b.peerId || ''), caption = String(b.caption || '').trim().slice(0, 200);
+    const peer = db.prepare('SELECT id,name FROM users WHERE id=?').get(peerId);
+    if (!peer) return fail(res, 400, 'Получатель не найден — введите @username');
+    const now = Date.now(), a = [userId, peerId].sort();
+    const chatId = 'chat_' + crypto.createHash('sha1').update(a.join('|')).digest('hex').slice(0, 16);
+    db.exec('BEGIN');
+    try {
+      db.prepare('UPDATE gifts SET sender_id=?,owner_id=?,caption=?,displayed=0 WHERE id=?')
+        .run(userId, peerId, caption || gift.caption, gift.id);
+      if (!db.prepare('SELECT 1 FROM chats WHERE id=?').get(chatId)) {
+        db.prepare('INSERT INTO chats(id,type,peer_id,member_a,member_b,created_at) VALUES(?,?,?,?,?,?)')
+          .run(chatId, 'private', peerId === userId ? '' : peerId, a[0], a[1], now);
+      }
+      db.prepare('INSERT INTO messages(id,chat_id,sender,text,ts,kind,gift_id) VALUES(?,?,?,?,?,?,?)')
+        .run(uid('m'), chatId, userId, caption || '', now, 'gift', gift.id);
+      db.prepare('INSERT OR REPLACE INTO chat_reads(chat_id,user_id,last_read) VALUES(?,?,?)').run(chatId, userId, now);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    bump();
+    return json(res, 200, { giftId: gift.id, state: buildState(userId) });
+  }
+
   if ((gm = p.match(/^\/api\/gifts\/([^/]+)\/upgrade$/)) && method === 'POST') {
     const gift = db.prepare('SELECT * FROM gifts WHERE id=?').get(gm[1]);
     if (!gift || gift.owner_id !== userId) return fail(res, 404, 'Подарок не найден');
